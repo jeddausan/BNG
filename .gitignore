@@ -1,0 +1,8 @@
+node_modules
+dist
+*.local
+KALAT_HOUSE_Complete_Concept_Art_and_Data/
+.claude/
+.env*
+*.key
+*API key*

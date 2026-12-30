@@ -1,0 +1,12 @@
+import 'fake-indexeddb/auto';
+import { describe, expect, it } from 'vitest';
+import { checksum, deleteSave, listSaves, loadGame, migrate, repair, saveGame, type Envelope } from '../src/persistence/saves';
+import { run, season } from './helpers';
+const raw = (f: (t: IDBTransaction) => void) => new Promise<void>((res, rej) => { const r = indexedDB.open('kalat-house', 1); r.onsuccess = () => { const t = r.result.transaction(['saves', 'backups'], 'readwrite'); f(t); t.oncomplete = () => { r.result.close(); res(); }; t.onerror = () => rej(t.error); }; });
+describe('saves', () => {
+  it('round trips a season with everything in it', async () => { const s = run(season(8, 31), 1440 * 5); await saveGame('slot1', s); const { state, recovered } = await loadGame('slot1'); expect(recovered).toBe(false); expect(state).toEqual(JSON.parse(JSON.stringify(s))); run(state, 600); expect(state.time).toBeGreaterThan(s.time); expect((await listSaves()).map((x) => x.slot)).toContain('slot1'); });
+  it('keeps slots separate and deletes them', async () => { const s = season(5, 1); await saveGame('slot2', s); await deleteSave('slot2'); await expect(loadGame('slot2')).rejects.toThrow(); expect((await loadGame('slot1')).state).toBeTruthy(); });
+  it('falls back to the previous copy when a save is corrupted', async () => { const s = season(5, 2); await saveGame('slot3', s); const t = s.time; run(s, 120); await saveGame('slot3', s); await raw((x) => { const st = x.objectStore('saves'), g = st.get('slot3'); g.onsuccess = () => { const e = g.result as Envelope; st.put({ ...e, data: e.data.slice(0, 500) }, 'slot3'); }; }); const r = await loadGame('slot3'); expect(r.recovered).toBe(true); expect(r.state.time).toBe(t); });
+  it('repairs missing fields and rejects empty saves', () => { const s = JSON.parse(JSON.stringify(season(5, 3))); delete s.rumors; s.housemates[0].needs.hunger = null; s.housemates[1].x = null; const r = repair(s); expect(r.rumors).toEqual([]); expect(r.housemates[0].needs.hunger).toBe(60); expect(r.housemates[1].x).toBe(17.25); run(r, 60); expect(() => repair({})).toThrow(); });
+  it('migrates step by step and refuses newer saves', () => { const table = { 1: (d: Record<string, unknown>) => ({ ...d, a: 1 }), 2: (d: Record<string, unknown>) => ({ ...d, b: (d.a as number) + 1 }) }; expect(migrate({}, 1, 3, table)).toEqual({ a: 1, b: 2, version: 3 }); expect(() => migrate({}, 9, 3, table)).toThrow(); expect(checksum('a')).not.toBe(checksum('b')); });
+});
