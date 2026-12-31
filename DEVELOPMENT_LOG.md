@@ -1,6 +1,7 @@
 # Development log
 
 ## 2026-12-31
+- Replaced the supplied lettering poster with three original posters drawn in code (`src/render/pinoy.ts`) and removed its image file.
 - Playable games (`src/games/engines.ts`, `catalog.ts`): 13 canvas games plus quizzes, one themed game for each weekly task and challenge, with practice under Show > Mga laro. The 3D house stops drawing while a game is on.
 - Stakes: pass mark 60%. Failing the Ligtas Challenge means no immunity; failing the weekly-task average fails the task for the house; both, and a failed team game on a losing team, raise the player's chance of nomination. The weekly task is now judged before Nomination Night.
 - `tests/games.test.ts` proves each game can be passed and is failed by doing nothing, and checks the stakes and the random draw.
