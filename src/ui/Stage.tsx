@@ -12,9 +12,11 @@ import { sfx } from './audio';
 
 const HEAD = { welcome: ['Pagpasok ng housemates', Megaphone], announce: ['Anunsyo ni Yah', Megaphone], party: ['Pool Party', Music], challenge: ['Challenge', Trophy], nomination: ['Nomination Night', Vote], hearing: ['Book of Violations', BookOpen], eviction: ['Eviction Night', Swords], finale: ['Grand Finale', Crown] } as const;
 /** Lower-third for live show moments. The house stays visible behind it. */
-export function LiveStage() {
-  const g = useGame(), hidden = useStore((s) => s.hiddenLive), set = useStore((s) => s.set), L = g.season.live; if (!L || g.season.phase === 'finished') return null; const [title, I] = HEAD[L.kind], S = g.season, share = voteShare(g);
-  if (hidden === L.startedAt) return <button type="button" className="live-pill" onClick={() => set({ hiddenLive: null })}><I size={14} /> {title}</button>;
+/** On phones the event is a single line until it is tapped, except for the results everyone waits for. */
+export function LiveStage({ phone }: { phone?: boolean }) {
+  const [pick, setPick] = useState<[string, boolean] | null>(null); const g = useGame(), hidden = useStore((s) => s.hiddenLive), set = useStore((s) => s.set), L = g.season.live; if (!L || g.season.phase === 'finished') return null; const [title, I] = HEAD[L.kind], S = g.season, share = voteShare(g);
+  const at = `${L.startedAt}${L.stage}`, shown = phone ? (pick?.[0] === at ? pick[1] : L.stage === 'reveal' && ['eviction', 'nomination', 'challenge', 'finale'].includes(L.kind)) : hidden !== L.startedAt; const show = (on: boolean) => (phone ? setPick([at, on]) : set({ hiddenLive: on ? null : L.startedAt }));
+  if (!shown) return <button type="button" className="live-pill" onClick={() => show(true)}><I size={14} /> {title}</button>;
   const people = (ids: string[], note?: (id: string) => string, cls = '') => <div className={`lineup ${cls}`}>{ids.map((id) => <figure key={id}><Face h={H(g, id)} size={54} /><figcaption><b>{nick(g, id)}</b>{note && <small>{note(id)}</small>}</figcaption></figure>)}</div>; let body;
   if (L.kind === 'challenge') {
     const c = L.challenge!, d = challengeById(c.id), ids = Object.keys(c.rounds[0] ?? {}), sum = (id: string) => c.rounds.reduce((x, r) => x + (r[id] ?? 0), 0); const lead = [...ids].sort((a, b) => sum(b) - sum(a)).slice(0, 6);
@@ -29,7 +31,7 @@ export function LiveStage() {
     body = L.evictees ? <><h2>{L.evictees.map((i) => nick(g, i)).join(' at ')}, ikaw ang lalabas ng {GAME}</h2>{people(L.evictees, (id) => `${pct(share[id] ?? 0)} ng boto`, 'bad')}</> : S.voting ? <><h2>Sino ang lalabas ngayong gabi?</h2>{people(S.voting.nominees)}<p>{short(Object.values(S.voting.tally).reduce((a, b) => a + b, 0))} boto ang pumasok.</p></> : <><h2>Walang lalabas ngayong linggo</h2><p>{L.message ?? 'Huminga muna kayo. Tuloy ang laban bukas.'}</p></>;
   } else if (L.kind === 'finale') { const done = L.ranking?.slice(0, L.cursor) ?? []; body = done.length ? <><h2>{nick(g, done[done.length - 1])}</h2>{people(done, (id) => `${H(g, id).placement} placer, ${pct(share[id] ?? 0)}`)}</> : <><h2>Isa lang ang Big Winner</h2>{people(S.voting?.nominees ?? [])}<p>Naghahalo ang kaba at glitter.</p></>; }
   else body = <><h2>{L.kind === 'party' ? 'Isang gabi na walang laro' : 'Mabuhay, mga housemate!'}</h2><p>{L.message ?? 'Tugtog, sayaw at kaunting banat sa tabi ng pool.'}</p></>;
-  return <section className={`stage ${L.kind}`} aria-live="polite"><header><I size={16} /><b>{title}</b><span className="onair">LIVE</span><Icon icon={ChevronDown} label="Itago muna" onClick={() => set({ hiddenLive: L.startedAt })} /></header>{body}</section>;
+  return <section className={`stage ${L.kind}`} aria-live="polite"><header><I size={16} /><b>{title}</b><span className="onair">LIVE</span><Icon icon={ChevronDown} label="Itago muna" onClick={() => show(false)} /></header>{body}</section>;
 }
 /** The player's own ballot, two different housemates: two points, then one. */
 export function Ballot() {

@@ -1,6 +1,7 @@
 # Development log
 
 ## 2026-12-31
+- New phone layout (`src/ui/Phone.tsx`): the whole house fills the screen, with a thin top line, four bottom buttons and pop-up sheets.
 - Renamed to Crib ni Yah! (previously KALAT HOUSE, Housemates PH). The announcer is now Yah.
 - Street look: `render/graffiti.ts`, `render/pinoy.ts`, street-style UI layer in `styles.css`.
 - Added `dialogue/genggeng.ts`.

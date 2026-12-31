@@ -21,6 +21,8 @@ import { Ballot, LiveStage, Winner } from './Stage';
 import { Minigame } from './Minigame';
 import { CamBar, CctvHud, Radar, WalkHud } from './Views';
 
+import { PhoneHud, useCompact } from './Phone';
+
 const View3D = lazy(() => import('./View3D'));
 const IC: Record<IntentId, LucideIcon> = { chat: MessageCircle, joke: Laugh, compliment: ThumbsUp, deep_talk: MessagesSquare, gossip: Megaphone, roast: Flame, flirt: Heart, confess_feelings: Sparkles, argue: Swords, confront: Hand, apologize: HeartHandshake, comfort: Shield, strategize: Users, hug: HeartHandshake };
 const TITLES: Record<Exclude<Panel, null>, string> = { profile: 'Profile', relations: 'Relasyon', log: 'Usapan', confessions: 'Confession Room', show: 'Ang Show', social: 'TrendPH', producer: 'Producer', sandbox: 'Sandbox', stats: 'Season stats', save: 'I-save o i-load', settings: 'Settings', rulebook: 'House Rulebook' };
@@ -74,7 +76,7 @@ function Ticker() { const g = useGame(), e = [...g.events].reverse().find((x) =>
 export function Toasts() { const t = useStore((s) => s.toasts); return <div className="toasts" role="status">{t.map((x) => <p key={x.id} className={x.kind}>{x.text}</p>)}</div>; }
 
 export function Live() {
-  const g = useGame(), { panel, set, act, quit, cam, feed } = useStore(), [ask, setAsk] = useState(false), [won, setWon] = useState(true), B = panel ? BODY[panel] : null, me = g.playerId ? g.housemates.find((h) => h.id === g.playerId) : null;
+  const g = useGame(), { panel, set, act, quit, cam, feed } = useStore(), [ask, setAsk] = useState(false), [won, setWon] = useState(true), phone = useCompact(), B = panel ? BODY[panel] : null, me = g.playerId ? g.housemates.find((h) => h.id === g.playerId) : null;
   useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.target as HTMLElement).closest('input,textarea,select,[role=dialog]')) return; if (e.key === 'Escape') set({ panel: null, wheel: null }); if (e.key === ' ' && !(e.target as HTMLElement).closest('button')) { e.preventDefault(); set({ paused: !useStore.getState().paused, skip: false }); } const n = { 1: 1, 2: 3, 3: 8 }[e.key]; if (n) set({ speed: n, paused: false, skip: false }); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [set]);
   const pick = (h: PickHit, x: number, y: number) => {
     const s = useStore.getState(), playing = me?.status === 'in'; document.exitPointerLock?.(); if (s.wheel) { set({ wheel: null }); return; }
@@ -82,8 +84,8 @@ export function Live() {
     if (h.kind === 'object') { const t = OBJ.get(h.id!)?.type; if (t === 'rulebook') set({ panel: 'rulebook' }); else if (t === 'tv') { const ch = view.world?.nextChannel(); if (ch) s.toast(`LED wall: ${ch}`); return; } else if (t === 'backdrop') { set({ panel: 'show' }); return; } else if (t === 'buzzer' && !playing) { act(pressBuzzer); return; } else if (!playing) { if (t?.startsWith('confess')) set({ panel: 'confessions' }); return; } if (playing && actionsFor(h.id!).length) set({ wheel: { x, y, obj: h.id } }); return; }
     if (playing) act((st) => playerGoto(st, h.x, h.z));
   };
-  return <main className={`live v-${cam} ${cam === 'cctv' && !feed ? 'v-wall' : ''} ${panel ? 'has-panel' : ''}`}><Suspense fallback={<div className="loading"><p>Binubuksan ang bahay...</p></div>}><View3D onPick={pick} /></Suspense>
-    <TopBar onQuit={() => setAsk(true)} /><Rail />{cam === 'walk' && <WalkHud />}{cam === 'cctv' && <CctvHud />}<CamBar /><LiveStage /><div className="lower"><Ticker /><Dialogue /><SelfHud /><Quick /></div><Radar /><Dock /><Wheel />
+  return <main className={`live v-${cam} ${cam === 'cctv' && !feed ? 'v-wall' : ''} ${panel ? 'has-panel' : ''} ${phone ? 'phone' : ''}`}><Suspense fallback={<div className="loading"><p>Binubuksan ang bahay...</p></div>}><View3D onPick={pick} /></Suspense>
+    {!phone && <><TopBar onQuit={() => setAsk(true)} /><Rail /></>}{cam === 'walk' && <WalkHud />}{cam === 'cctv' && <CctvHud />}{phone ? <PhoneHud onQuit={() => setAsk(true)} /> : <><CamBar /><div className="lower"><Ticker /><Dialogue /><SelfHud /><Quick /></div><Radar /><Dock /></>}{!(phone && panel) && <LiveStage phone={phone} />}<Wheel />
     {panel && B && <aside className="panel" aria-label={TITLES[panel]}><header><h2>{TITLES[panel]}</h2><Icon icon={X} label="Isara" onClick={() => set({ panel: null })} /></header><div className="panel-body" key={panel}><B /></div></aside>}
     {g.pendingPick === 'minigame' && <Minigame key={g.season.live?.startedAt} />}{g.pendingPick === 'nominate' && <Ballot />}{g.season.phase === 'finished' && g.season.winner && won && <Winner onClose={() => setWon(false)} />}
     {ask && <Modal title="Bumalik sa menu?" onClose={() => setAsk(false)}><p>Ise-save muna sa Autosave ang season bago umalis.</p><div className="btns"><Btn kind="gold" onClick={() => void quit()}>I-save at umalis</Btn><Btn onClick={() => setAsk(false)}>Manatili</Btn></div></Modal>}</main>;

@@ -20,5 +20,5 @@
 | Twelve scene themes that follow the show and the talk being watched | UI, Test (levels measured; not judged by ear) |
 | Phone build at a `/BNG/` address, home-screen install files | UI at 375x812; not tried on a real phone |
 | Six house styles | Contemporary and Classic Gable viewed; other four not re-checked |
-| Mobile 375x812 | Menu, live, walk, one panel, creator viewed |
+| Phone layout, upright 375x667 and sideways 740x340 | Menu, live, sheets, panels, walk, CCTV, live events viewed at phone size; not on a real phone here |
 | Final GLB characters | Not done: procedural stand-ins |

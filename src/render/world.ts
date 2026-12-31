@@ -49,7 +49,10 @@ export class World {
     const d = this.r.domElement; d.addEventListener('pointerdown', this.onDown); d.addEventListener('pointerup', this.onUp); d.addEventListener('pointermove', this.onMove); d.addEventListener('contextmenu', this.noMenu); window.addEventListener('keydown', this.onKey); window.addEventListener('keyup', this.offKey); window.addEventListener('blur', this.clearKeys);
     this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(el); this.resize(); this.last = performance.now(); this.raf = requestAnimationFrame(this.frame);
   }
-  home(now = false) { const narrow = this.el.clientWidth < 700, d = narrow ? 1.25 : 1; this.fly(new THREE.Vector3(18, 0, 10.6), new THREE.Vector3(18, 22 * d, 10.6 + 20 * d), now); }
+  home(now = false) {
+    // Upright phones see the house end-on, so its long side runs up the screen and all of it fits.
+    if (this.el.clientWidth / (this.el.clientHeight || 1) < 0.8) { this.fly(new THREE.Vector3(18, 0, 10.4), new THREE.Vector3(5, 35.5, 10.4), now); return; }
+    const d = 1; this.fly(new THREE.Vector3(18, 0, 10.6), new THREE.Vector3(18, 22 * d, 10.6 + 20 * d), now); }
   private fly(target: THREE.Vector3, pos: THREE.Vector3, now = false) { if (now) { this.ctl.target.copy(target); this.cam.position.copy(pos); this.ctl.update(); return; } this.flight = { t: 0, a: this.ctl.target.clone(), b: target, c: this.cam.position.clone(), d: pos }; }
   private flight: { t: number; a: THREE.Vector3; b: THREE.Vector3; c: THREE.Vector3; d: THREE.Vector3 } | null = null;
   focus(x: number, z: number, dist = 9) { const dir = this.cam.position.clone().sub(this.ctl.target).normalize(); dir.y = Math.max(dir.y, 0.62); dir.normalize(); const t = new THREE.Vector3(x, 0.8, z); this.fly(t, t.clone().addScaledVector(dir, dist)); }
