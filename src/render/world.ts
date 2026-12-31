@@ -133,7 +133,7 @@ export class World {
     for (const h of g.housemates) {
       const key = JSON.stringify(h.look) + h.gender; let a = this.actors.get(h.id); if (a && a.look !== key) { this.drop(h.id); a = undefined; }
       if (!a) { const ch = new Character(h), hit = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 1.15, 3, 8), this.hitMat); hit.userData = { id: h.id }; this.scene.add(ch.root, hit); a = { ch, glb: null, yaw: h.face, y: 0, x: h.x, z: h.z, hit, look: key, seen: true }; this.actors.set(h.id, a); const ref = a; void loadActor(h.id, h.look.height).then((glb) => { if (glb && this.actors.get(h.id) === ref) { ref.glb = glb; ref.ch.body.visible = false; ref.ch.root.add(glb.root); } }); }
-      a.seen = true; const vis = h.status !== 'evicted' && g.time >= h.enterAt; a.ch.root.visible = vis && !(this.mode === 'walk' && h.id === g.playerId); if (!vis) { a.x = h.x; a.z = h.z; continue; } this.pose(g, h, a, byId, dt, sim); }
+      a.seen = true; const vis = h.status !== 'evicted' && g.time >= h.enterAt; a.ch.root.visible = vis && !(this.mode === 'walk' && (h.id === g.playerId || Math.hypot(h.x - this.walk.x, h.z - this.walk.z) < 0.5)); if (!vis) { a.x = h.x; a.z = h.z; continue; } this.pose(g, h, a, byId, dt, sim); }
     for (const [id, a] of this.actors) if (!a.seen) this.drop(id);
     const s = st.selected ? this.actors.get(st.selected) : null; this.marker.visible = !this.o.menu && this.mode === 'doll' && !!s?.ch.root.visible; if (s && this.marker.visible) { this.marker.position.set(s.hit.position.x, s.hit.position.y + (byId.get(st.selected!)?.asleep ? 0.75 : 1.22) + Math.sin(this.t * 2.2) * 0.04, s.hit.position.z); this.marker.rotation.y = this.t * 0.9; }
   }

@@ -1,6 +1,8 @@
 # Development log
 
 ## 2026-12-31
+- Walk view hides a housemate standing on the camera, so their head no longer blocks the screen.
+- Phone walking pad moved to the left thumb; the player picture sits on the right in Walk view.
 - New phone layout (`src/ui/Phone.tsx`): the whole house fills the screen, with a thin top line, four bottom buttons and pop-up sheets.
 - Renamed to Crib ni Yah! (previously KALAT HOUSE, Housemates PH). The announcer is now Yah.
 - Street look: `render/graffiti.ts`, `render/pinoy.ts`, street-style UI layer in `styles.css`.
