@@ -1,6 +1,6 @@
 import type { GameState, Housemate, NeedId, SkillId } from './types';
 import type { ObjType } from '../data/houseLayout';
-import { rally } from './rally';
+import { rally, taskReady } from './rally';
 import { hourOf, inHouse, penaltyOf, strikes, feel } from './social';
 import { clamp, range } from './rng';
 
@@ -73,7 +73,7 @@ export const ACTIONS: ActionDef[] = [
     bias: (s, h) => { const hr = hourOf(s.time); return hr < 6.5 || hr > 22 ? no : -4 + t(h, 'confidence') * 4 + (h.voice === 'clout_chaser' ? 7 : 0) + near(hr, 8.5, 1.5) * 5; }, done: (_s, h) => feel(h, 'proud', 6) },
   { id: 'buzz', label: 'Pindutin ang task buzzer', doing: 'pumipindot ng task buzzer', objs: ['buzzer'], dur: [1.5, 2.5], gain: { fun: 3 }, talk: false,
     // Pressed by whoever cares most when the house is falling behind.
-    bias: (s, h) => { const w = s.season.weeklyTask, hr = hourOf(s.time); if (!w || w.done || hr < 8 || hr > 20 || s.time - (w.buzzAt ?? -9999) < 360) return no; return w.progress / w.goal < 0.85 ? -5 + t(h, 'ambition') * 9 + sk(h, 'leadership') * 9 : no; }, done: (s, h) => rally(s, h.id) },
+    bias: (s, h) => { const w = s.season.weeklyTask, hr = hourOf(s.time); if (!w || w.done || hr < 8 || hr > 20 || s.time - (w.buzzAt ?? -9999) < 360) return no; return w.progress / w.goal < 0.85 ? -5 + t(h, 'ambition') * 9 + sk(h, 'leadership') * 9 : no; }, done: (s, h) => { rally(s, h.id); if (h.id === s.playerId && taskReady(s)) s.pendingPick = 'task'; } },
   { id: 'repair', label: 'Mag-ayos ng sinira', doing: 'nagkukumpuni', objs: ['ironing', 'shelf'], pose: 'build', dur: [28, 40], gain: { comfort: 2 }, skill: 'crafting', talk: true,
     bias: (s, h) => (penaltyOf(s, h.id, 'repair') ? 16 : no), done: (_s, h) => learn(h, 'crafting', 1.5) },
   { id: 'confess', label: 'Pumunta sa Confession Room', doing: 'nasa Confession Room', objs: ['confessChair'], dur: [14, 22], gain: { comfort: 12, social: 6 }, talk: false,

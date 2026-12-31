@@ -1,6 +1,6 @@
 import { needsHearing, openHearing, optionsFor, record, resolveCase, ruleOn } from './rules';
 import type { PunishId, RuleId, Strictness, EmotionId, GameState, HouseState, HousemateProfile, IntentId, NeedId, RelDim, TraitId, Tone } from './types';
-import { rally } from './rally';
+import { rally, scoreTask, taskReady } from './rally';
 import { ACTION, ACTIONS } from './actions';
 import { OBJ } from '../data/houseLayout';
 import { applyTone, startConversation, compat } from './conversation';
@@ -36,6 +36,10 @@ export function submitNomination(s: GameState, first: string, second: string): R
   L.ballots.push({ voter: s.playerId, picks: [{ id: first, points: 2, reason: 'Sariling pasya.' }, { id: second, points: 1, reason: 'Sariling pasya.' }] }); s.pendingPick = null; return OK;
 }
 export function submitMinigame(s: GameState, score: number): Result { const c = s.season.live?.challenge; if (s.pendingPick !== 'minigame' || !c) return fail('Walang challenge ngayon.'); c.playerSkill = Math.max(0, Math.min(1, score)); s.pendingPick = null; return OK; }
+
+/** Opens today's weekly-task game early. It opens by itself at four in the afternoon. */
+export function startTask(s: GameState): Result { if (!taskReady(s)) return fail(s.season.live ? 'May live event pa.' : 'Wala kang task game ngayon. Balik bukas.'); s.pendingPick = 'task'; return OK; }
+export function submitTask(s: GameState, score: number): Result { if (s.pendingPick !== 'task' || !s.season.weeklyTask) return fail('Walang task ngayon.'); s.pendingPick = null; scoreTask(s, score); return OK; }
 
 /** One batch per in-game hour, so the audience still decides most votes. */
 export function castVote(s: GameState, id: string): Result { const v = s.season.voting; if (!v?.open || !v.nominees.includes(id)) return fail('Sarado ang botohan.'); const c = H(s, id).cooldowns; if (Object.values(v.nominees).some((n) => (H(s, n).cooldowns.fanvote ?? 0) > s.time)) return fail('Nakaboto ka na. Balik pagkatapos ng isang oras sa laro.'); c.fanvote = s.time + 60; v.tally[id] += 2500; v.playerVotes++; return { ok: true, msg: `Pumasok ang 2,500 boto mo para kay ${H(s, id).nickname}.` }; }

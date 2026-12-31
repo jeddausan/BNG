@@ -1,16 +1,17 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
-import { BarChart3, BookOpen, Bot, Clapperboard, FastForward, Flame, FlaskConical, Hand, Heart, HeartHandshake, LogOut, MessageCircle, MessagesSquare, Mic, MicOff, Laugh, Megaphone, Pause, Play, Plus, Save, Settings as Gear, Shield, Shirt, SkipForward, Sparkles, Swords, ThumbsUp, User, Users, Vote, Wand2, X, type LucideIcon } from 'lucide-react';
+import { BarChart3, BookOpen, Bot, Clapperboard, FastForward, Flame, FlaskConical, Gamepad2, Hand, Heart, HeartHandshake, LogOut, MessageCircle, MessagesSquare, Mic, MicOff, Laugh, Megaphone, Pause, Play, Plus, Save, Settings as Gear, Shield, Shirt, SkipForward, Sparkles, Swords, ThumbsUp, User, Users, Vote, Wand2, X, type LucideIcon } from 'lucide-react';
 import { useGame, useStore, clock as pace, type Panel } from '../store/game';
 import type { IntentId, Tone } from '../sim/types';
 import { NEEDS } from '../sim/types';
 import { INTENTS } from '../sim/conversation';
 import { H, inHouse, penaltyOf, PRIVILEGES, relLabel } from '../sim/social';
-import { actionsFor, playerGoto, pressBuzzer, playerTalk, playerTone, playerUse, wearLapel } from '../sim/commands';
+import { actionsFor, playerGoto, pressBuzzer, playerTalk, playerTone, playerUse, startTask, wearLapel } from '../sim/commands';
 import { OBJ } from '../data/houseLayout';
 import type { PickHit } from '../render/world';
 import { view } from './view';
 import { Btn, clock, day, Face, Icon, Modal, NEED, needColor, nick } from './bits';
 import { NEED_ICON, Profile } from './panels/Profile';
+import { taskReady } from '../sim/rally';
 import { doing } from '../sim/status';
 import { Confessions, Log, Relations, Social } from './panels/Social';
 import { Producer, Show, Stats } from './panels/Show';
@@ -18,7 +19,7 @@ import { Sandbox } from './panels/Sandbox';
 import { Rulebook } from './panels/Rules';
 import { Saves, SettingsForm } from './panels/System';
 import { Ballot, LiveStage, Winner } from './Stage';
-import { Minigame } from './Minigame';
+import { Minigame, Practice, TaskGame } from './Minigame';
 import { CamBar, CctvHud, Radar, WalkHud } from './Views';
 
 import { PhoneHud, useCompact } from './Phone';
@@ -55,7 +56,7 @@ function Dialogue() {
 }
 function SelfHud() {
   const g = useGame(), act = useStore((s) => s.act), p = g.housemates.find((h) => h.id === g.playerId); if (!p || p.status !== 'in') return null; const pen = penaltyOf(g, p.id);
-  return <section className="self" aria-label="Ikaw"><Face h={p} size={46} mood={p.mood} live /><div><b>{p.nickname}</b><small>{doing(g, p)}</small><div className="pips">{NEEDS.map((n) => { const I = NEED_ICON[n]; return <span key={n} title={`${NEED[n]} ${Math.round(p.needs[n])}`} role="meter" aria-label={NEED[n]} aria-valuenow={Math.round(p.needs[n])}><I size={11} /><i><u style={{ width: `${p.needs[n]}%`, background: needColor(p.needs[n]) }} /></i></span>; })}</div>{!p.mic && <Btn kind="pink" icon={Shirt} onClick={() => act(wearLapel)}>Isuot ang lapel</Btn>}{pen && <small className="nope">Parusa: {pen.kind === 'privilege' ? 'walang libangan' : `${pen.kind === 'repair' ? 'kumpunihin ang nasira' : 'gawaing-bahay'} ${pen.progress}/${pen.goal}`}</small>}</div></section>;
+  return <section className="self" aria-label="Ikaw"><Face h={p} size={46} mood={p.mood} live /><div><b>{p.nickname}</b><small>{doing(g, p)}</small><div className="pips">{NEEDS.map((n) => { const I = NEED_ICON[n]; return <span key={n} title={`${NEED[n]} ${Math.round(p.needs[n])}`} role="meter" aria-label={NEED[n]} aria-valuenow={Math.round(p.needs[n])}><I size={11} /><i><u style={{ width: `${p.needs[n]}%`, background: needColor(p.needs[n]) }} /></i></span>; })}</div>{!p.mic && <Btn kind="pink" icon={Shirt} onClick={() => act(wearLapel)}>Isuot ang lapel</Btn>}{taskReady(g) && <Btn kind="gold" icon={Gamepad2} onClick={() => act(startTask)}>Laruin ang weekly task</Btn>}{pen && <small className="nope">Parusa: {pen.kind === 'privilege' ? 'walang libangan' : `${pen.kind === 'repair' ? 'kumpunihin ang nasira' : 'gawaing-bahay'} ${pen.progress}/${pen.goal}`}</small>}</div></section>;
 }
 const QUICK: IntentId[] = ['chat', 'joke', 'compliment', 'gossip'];
 /** The four round action buttons from the concept board, plus the full list. */
@@ -76,7 +77,7 @@ function Ticker() { const g = useGame(), e = [...g.events].reverse().find((x) =>
 export function Toasts() { const t = useStore((s) => s.toasts); return <div className="toasts" role="status">{t.map((x) => <p key={x.id} className={x.kind}>{x.text}</p>)}</div>; }
 
 export function Live() {
-  const g = useGame(), { panel, set, act, quit, cam, feed } = useStore(), [ask, setAsk] = useState(false), [won, setWon] = useState(true), phone = useCompact(), B = panel ? BODY[panel] : null, me = g.playerId ? g.housemates.find((h) => h.id === g.playerId) : null;
+  const g = useGame(), { panel, set, act, quit, cam, feed, practice } = useStore(), [ask, setAsk] = useState(false), [won, setWon] = useState(true), phone = useCompact(), B = panel ? BODY[panel] : null, me = g.playerId ? g.housemates.find((h) => h.id === g.playerId) : null;
   useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.target as HTMLElement).closest('input,textarea,select,[role=dialog]')) return; if (e.key === 'Escape') set({ panel: null, wheel: null }); if (e.key === ' ' && !(e.target as HTMLElement).closest('button')) { e.preventDefault(); set({ paused: !useStore.getState().paused, skip: false }); } const n = { 1: 1, 2: 3, 3: 8 }[e.key]; if (n) set({ speed: n, paused: false, skip: false }); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [set]);
   const pick = (h: PickHit, x: number, y: number) => {
     const s = useStore.getState(), playing = me?.status === 'in'; document.exitPointerLock?.(); if (s.wheel) { set({ wheel: null }); return; }
@@ -87,6 +88,6 @@ export function Live() {
   return <main className={`live v-${cam} ${cam === 'cctv' && !feed ? 'v-wall' : ''} ${panel ? 'has-panel' : ''} ${phone ? 'phone' : ''}`}><Suspense fallback={<div className="loading"><p>Binubuksan ang bahay...</p></div>}><View3D onPick={pick} /></Suspense>
     {!phone && <><TopBar onQuit={() => setAsk(true)} /><Rail /></>}{cam === 'walk' && <WalkHud />}{cam === 'cctv' && <CctvHud />}{phone ? <PhoneHud onQuit={() => setAsk(true)} /> : <><CamBar /><div className="lower"><Ticker /><Dialogue /><SelfHud /><Quick /></div><Radar /><Dock /></>}{!(phone && panel) && <LiveStage phone={phone} />}<Wheel />
     {panel && B && <aside className="panel" aria-label={TITLES[panel]}><header><h2>{TITLES[panel]}</h2><Icon icon={X} label="Isara" onClick={() => set({ panel: null })} /></header><div className="panel-body" key={panel}><B /></div></aside>}
-    {g.pendingPick === 'minigame' && <Minigame key={g.season.live?.startedAt} />}{g.pendingPick === 'nominate' && <Ballot />}{g.season.phase === 'finished' && g.season.winner && won && <Winner onClose={() => setWon(false)} />}
+    {g.pendingPick === 'minigame' && <Minigame key={g.season.live?.startedAt} />}{g.pendingPick === 'task' && <TaskGame />}{g.pendingPick === 'nominate' && <Ballot />}{practice && !g.pendingPick && <Practice key={practice} id={practice} />}{g.season.phase === 'finished' && g.season.winner && won && <Winner onClose={() => setWon(false)} />}
     {ask && <Modal title="Bumalik sa menu?" onClose={() => setAsk(false)}><p>Ise-save muna sa Autosave ang season bago umalis.</p><div className="btns"><Btn kind="gold" onClick={() => void quit()}>I-save at umalis</Btn><Btn onClick={() => setAsk(false)}>Manatili</Btn></div></Modal>}</main>;
 }

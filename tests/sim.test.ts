@@ -43,7 +43,7 @@ describe('player modes and tools', () => {
     const s = season(6, 3, { mode: 'housemate', playerId: 'mika' }); run(s, 200);
     // Refusals while someone is talking or asleep are correct, so wait for a free moment.
     let said = false; for (let i = 0; i < 60 && !said; i++) { said = cmd.playerTalk(s, 'jolo', 'joke').ok; if (!said) run(s, 10); } expect(said).toBe(true); run(s, 60); expect(s.chatLog.some((l) => l.who === 'mika' && l.intent === 'joke')).toBe(true);
-    let nominated = false, played = false; for (let i = 0; i < 40 && !(nominated && played); i++) { run(s, 720); if (s.pendingPick === 'minigame') { expect(cmd.submitMinigame(s, 1).ok).toBe(true); played = true; } if (s.pendingPick === 'nominate') { expect(cmd.submitNomination(s, 'jolo', 'jolo').ok).toBe(false); const o = inHouse(s).filter((h) => h.id !== 'mika' && !s.season.immune.includes(h.id)); expect(cmd.submitNomination(s, o[0].id, o[1].id).ok).toBe(true); nominated = true; } }
+    let nominated = false, played = false; for (let i = 0; i < 40 && !(nominated && played); i++) { run(s, 720); if (s.pendingPick === 'minigame') { expect(cmd.submitMinigame(s, 1).ok).toBe(true); played = true; } if (s.pendingPick === 'task') expect(cmd.submitTask(s, 0.9).ok).toBe(true); if (s.pendingPick === 'nominate') { expect(cmd.submitNomination(s, 'jolo', 'jolo').ok).toBe(false); const o = inHouse(s).filter((h) => h.id !== 'mika' && !s.season.immune.includes(h.id)); expect(cmd.submitNomination(s, o[0].id, o[1].id).ok).toBe(true); nominated = true; } }
     expect(nominated && played).toBe(true);
   });
   it('supports producer and sandbox commands', () => {

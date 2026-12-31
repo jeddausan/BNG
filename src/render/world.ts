@@ -1,3 +1,4 @@
+import { view } from '../ui/view';
 import { GAME } from '../data/brand';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -71,7 +72,7 @@ export class World {
   private applyQuality(q: string) { this.quality = q; const dpr = Math.min(window.devicePixelRatio || 1, q === 'high' ? 2 : q === 'medium' ? 1.5 : 1); this.r.setPixelRatio(dpr); this.r.shadowMap.enabled = q !== 'low'; this.sun.shadow.mapSize.setScalar(q === 'high' ? 4096 : 2048); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; this.lights = q !== 'low'; this.style = ''; this.scene.traverse((o) => { if (o instanceof THREE.Mesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { m.needsUpdate = true; }); }); }
 
   private frame = (now: number) => {
-    if (this.dead) return; this.raf = requestAnimationFrame(this.frame); const dt = Math.min(0.1, (now - this.last) / 1000); this.last = now; const st = useStore.getState(); if (!this.o.menu) advance(dt); const g = this.o.demo ?? useStore.getState().game; if (!g) return; this.t += dt;
+    if (this.dead) return; this.raf = requestAnimationFrame(this.frame); const dt = Math.min(0.1, (now - this.last) / 1000); this.last = now; if (view.hold) return; const st = useStore.getState(); if (!this.o.menu) advance(dt); const g = this.o.demo ?? useStore.getState().game; if (!g) return; this.t += dt;
     if (st.settings.quality !== this.quality) this.applyQuality(st.settings.quality); if (g.house.style !== this.style) { if (this.house) { this.scene.remove(this.house.group); this.house.dispose(); } this.house = buildHouse(g.house.style, this.lights, this.screens); this.scene.add(this.house.group); this.style = g.house.style; }
     const hour = this.o.menu ? 18.35 : (g.time % 1440) / 60, night = this.lighting(hour); this.house.tick(st.settings.reduceMotion ? 0 : this.t, Math.max(night, 0.12)); this.screens.update(g, this.t); this.setMode(this.o.menu ? 'doll' : st.cam, g); if (this.mode === 'walk') this.walking(dt, g); else if (this.mode === 'cctv') this.cctv(st.feed); else this.camera(dt, g); this.walls(); this.people(g, dt); this.sliders(g, dt); this.overlay(g);
     if (this.mode === 'cctv' && !st.feed) this.monitorWall(); else { this.r.setScissorTest(false); this.r.render(this.scene, this.cam); }

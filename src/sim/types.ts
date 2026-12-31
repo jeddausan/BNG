@@ -127,6 +127,7 @@ export interface ChallengeResult {
   challengeId: string; t: number; kind: 'immunity' | 'reward'; mode: 'solo' | 'team';
   teams: string[][]; rounds: Record<string, number>[]; totals: { id: string; score: number }[];
   winners: string[]; reward: string; consequence: string;
+  /** How the player did. `safe` means immune from the next nomination. */ player?: { score: number; pass: boolean; safe: boolean };
 }
 
 export interface NominationBallot { voter: string; picks: { id: string; points: number; reason: string }[] }
@@ -140,7 +141,8 @@ export interface LiveShow {
   evictees?: string[]; message?: string; results?: ChallengeResult; ranking?: string[]; double?: boolean; cases?: number[];
 }
 
-export interface WeeklyTask { id: string; name: string; text: string; metric: string; goal: number; progress: number; done: boolean; success?: boolean; by?: Record<string, number>; buzzAt?: number }
+export interface WeeklyTask { id: string; name: string; text: string; metric: string; goal: number; progress: number; done: boolean; success?: boolean; by?: Record<string, number>; buzzAt?: number; /** The player's own games, at most one per day. */ plays?: { day: number; score: number }[]; playerPass?: boolean }
+export type PlayerFail = 'task' | 'ligtas' | 'team';
 export interface Mission { id: number; who: string; kind: string; target?: string; text: string; count: number; goal: number; deadline: number; status: 'active' | 'success' | 'failed'; reward: string }
 export interface ScheduledItem { id: number; t: number; type: 'weeklyTask' | 'taskResult' | 'challenge' | 'nomination' | 'eviction' | 'mission' | 'party' | 'finale' | 'finalists' | 'delivery'; label: string; data?: { challengeId?: string; kind?: 'immunity' | 'reward' } }
 
@@ -166,6 +168,7 @@ export interface SeasonState {
   immune: string[]; nominees: string[]; nominations: NominationRound[]; challenges: ChallengeResult[];
   evictions: { id: string; t: number; week: number; share: number; forced?: boolean }[];
   weeklyTask: WeeklyTask | null; missions: Mission[]; voting: Voting | null; usedChallenges: string[]; winner?: string;
+  /** What the player failed this week. Housemates hold it against them at nomination. */ fails?: PlayerFail[];
 }
 
 export interface GameState {
@@ -174,5 +177,5 @@ export interface GameState {
   chatLog: LogLine[]; lineUse: Record<string, number>; rumors: Rumor[]; confessions: Confession[]; events: GameEvent[];
   alliances: Alliance[]; couples: Couple[]; house: HouseState; season: SeasonState;
   social: { posts: SocialPost[]; trends: Trend[]; queue: { t: number; eventId: number }[] };
-  discipline: Discipline; episodes: Episode[]; pendingPick: 'nominate' | 'minigame' | null;
+  discipline: Discipline; episodes: Episode[]; pendingPick: 'nominate' | 'minigame' | 'task' | null;
 }

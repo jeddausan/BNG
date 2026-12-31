@@ -5,7 +5,8 @@
 | Feature | Status |
 | --- | --- |
 | Producer mode, full season to Big Winner | UI, Test |
-| Housemate mode: walking, talk wheel, minigame, ballot | UI, Test |
+| Housemate mode: walking, talk wheel, themed games, ballot | UI, Test |
+| Weekly-task and Ligtas Challenge games with pass, fail and nomination risk | UI, Test |
 | Sandbox mode | Panels opened in UI; not every control clicked |
 | Needs, autonomous AI, relationships, memories | Test |
 | Geng geng dialogue, 10 voices, "Payag ka" jokes | Test |

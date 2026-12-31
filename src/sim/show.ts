@@ -1,9 +1,10 @@
 import { GAME } from '../data/brand';
-import type { ChallengeResult, GameState, Housemate, LiveKind, LiveShow, NominationBallot, ScheduledItem } from './types';
-import { CHALLENGES, MISSIONS, WEEKLY_TASKS, challengeById, type ChallengeDef } from '../data/challenges';
+import type { ChallengeResult, GameState, Housemate, LiveKind, LiveShow, NominationBallot, PlayerFail, ScheduledItem } from './types';
+import { CHALLENGES, MISSIONS, PASS, WEEKLY_TASKS, challengeById, type ChallengeDef } from '../data/challenges';
 import { GATE, GATHER, OBJ } from '../data/houseLayout';
 import { chance, clamp, newId, pick, range, rnd, shuffle } from './rng';
 import { H, allied, atTime, bump, canRomance, dayOf, emit, feel, inHouse, partnerOf, rel, remember, warmth } from './social';
+import { taskAverage, taskReady } from './rally';
 import { checkShirkers, tickHearing } from './rules';
 import { cancelConversations } from './conversation';
 import { finish, walkTo } from './ai';
@@ -23,8 +24,8 @@ export function buildWeek(s: GameState) {
   S.schedule = S.schedule.filter((x) => x.t > s.time && !['weeklyTask', 'taskResult', 'challenge', 'nomination', 'eviction', 'delivery'].includes(x.type));
   S.schedule.push(
     at(s, D, S.week === 1 ? 11 : 10, 'weeklyTask', 'Weekly Task'), at(s, D, 15, 'mission', 'Secret Mission'),
-    at(s, d(1, 2), 14, 'challenge', solo.name, { challengeId: solo.id, kind: 'immunity' }), at(s, d(2, 4), long ? 14 : 11, 'challenge', team.name, { challengeId: team.id, kind: 'reward' }),
-    at(s, d(2, 3), 19.5, 'nomination', 'Nomination Night'), at(s, d(3, 5), 12, 'taskResult', 'Weekly Task Result'), at(s, d(3, 6), 20, 'eviction', 'Eviction Night'),
+    at(s, d(1, 2), 14, 'challenge', `Ligtas Challenge: ${solo.name}`, { challengeId: solo.id, kind: 'immunity' }), at(s, d(2, 4), long ? 14 : 11, 'challenge', team.name, { challengeId: team.id, kind: 'reward' }),
+    at(s, d(2, 3), 19.5, 'nomination', 'Nomination Night'), at(s, d(2, 3), 17, 'taskResult', 'Weekly Task Result'), at(s, d(3, 6), 20, 'eviction', 'Eviction Night'),
   );
   if (long) S.schedule.push(at(s, D + 3, 9, 'delivery', 'Grocery Delivery'));
   if (S.rules.twists && (S.week === 1 || chance(s, 0.4))) S.schedule.push(at(s, d(0, 1), 20.5, 'party', 'Pool Party'));
@@ -54,7 +55,7 @@ export function startChallenge(s: GameState, id: string, kind: 'immunity' | 'rew
   const d = challengeById(id); let teams: string[][] = [];
   if (d.mode === 'team') { const ids = shuffle(s, inHouse(s)).sort((a, b) => skillScore(b, d) - skillScore(a, d)).map((h) => h.id); teams = [[], []]; ids.forEach((x, i) => teams[i % 4 === 0 || i % 4 === 3 ? 0 : 1].push(x)); }
   startLive(s, 'challenge', { place: d.place, challenge: { id, kind, teams, rounds: [] } });
-  emit(s, 'announce', [], `Challenge time! ${d.name} (${kind === 'immunity' ? 'immunity' : 'reward'}).`, 20, 1);
+  emit(s, 'announce', [], `${kind === 'immunity' ? 'Ligtas Challenge' : 'Challenge time'}! ${d.name}${kind === 'immunity' ? '. Ang makalusot, ligtas sa nominasyon.' : ''}`, 20, 1);
 }
 
 function skillScore(h: Housemate, d: ChallengeDef) { let v = 0, w = 0; for (const k in d.skills) { const kk = k as keyof typeof d.skills; v += h.skills[kk] * d.skills[kk]!; w += d.skills[kk]!; } return v / w; }
@@ -72,7 +73,7 @@ function runRound(s: GameState, L: LiveShow) {
   c.rounds.push(r);
 }
 function finishChallenge(s: GameState, L: LiveShow): ChallengeResult {
-  const c = L.challenge!, d = challengeById(c.id), ids = Object.keys(c.rounds[0]), sum = (id: string) => c.rounds.reduce((x, r) => x + (r[id] ?? 0), 0) / c.rounds.length; let winners: string[], totals: ChallengeResult['totals'];
+  const c = L.challenge!, d = challengeById(c.id), ids = Object.keys(c.rounds[0]), sum = (id: string) => c.rounds.reduce((x, r) => x + (r[id] ?? 0), 0) / c.rounds.length; let winners: string[], totals: ChallengeResult['totals']; const me = s.playerId && ids.includes(s.playerId) && c.playerSkill !== undefined ? s.playerId : null, pass = me !== null && c.playerSkill! >= PASS;
   if (d.mode === 'team') {
     const sc = c.teams.map((t) => t.reduce((x, id) => x + sum(id), 0) / Math.max(1, t.length) + teamChemistry(s, t) * 0.18); const w = sc[0] >= sc[1] ? 0 : 1; winners = c.teams[w];
     totals = ids.map((id) => ({ id, score: Math.round(sum(id)) })).sort((a, b) => b.score - a.score);
@@ -80,7 +81,7 @@ function finishChallenge(s: GameState, L: LiveShow): ChallengeResult {
     for (const id of c.teams[1 - w]) H(s, id).queue.unshift({ def: d.category === 'cooking' ? 'dishes' : 'clean', stage: 'goto', source: 'player', startedAt: 0, endsAt: 0 });
     s.house.groceries += ids.length * 1.6; if (d.category === 'cooking') { s.house.meals += ids.length; s.house.mealQuality = 86; }
   } else {
-    totals = ids.map((id) => ({ id, score: Math.round(sum(id) * 10) / 10 })).sort((a, b) => b.score - a.score); winners = [totals[0].id];
+    totals = ids.map((id) => ({ id, score: Math.round(sum(id) * 10) / 10 })).sort((a, b) => b.score - a.score); winners = [(me && !pass ? totals.find((t) => t.id !== me) ?? totals[0] : totals[0]).id]; // A failed game can never win.
     const lastId = totals[totals.length - 1].id; if (lastId !== winners[0]) H(s, lastId).queue.unshift({ def: 'dishes', stage: 'goto', source: 'player', startedAt: 0, endsAt: 0 });
     for (const h of inHouse(s)) if (h.id !== winners[0] && h.traits.ambition > 60) bump(s, h.id, winners[0], { rivalry: 5, respect: 3 }, `Natalo kay ${H(s, winners[0]).nickname} sa ${d.name}`);
   }
@@ -89,11 +90,17 @@ function finishChallenge(s: GameState, L: LiveShow): ChallengeResult {
     if (won) { h.stats.wins++; feel(h, 'proud', 38); feel(h, 'happy', 26); h.needs.fun = clamp(h.needs.fun + 16); remember(s, h, 'won', [], 7, 46, `Nanalo sa ${d.name}`); }
     else { feel(h, h.traits.ambition > 65 ? 'irritated' : 'sad', h.traits.ambition / 4.5); remember(s, h, 'lost', [], -3, 24 + h.traits.ambition / 5, `Natalo sa ${d.name}`); }
   }
-  if (c.kind === 'immunity') s.season.immune = [...winners.slice(0, 1)];
-  const res: ChallengeResult = { challengeId: d.id, t: s.time, kind: c.kind, mode: d.mode, teams: c.teams, rounds: c.rounds, totals, winners, reward: c.kind === 'immunity' ? `Immunity sa susunod na nominasyon. ${d.reward}` : d.reward, consequence: d.consequence };
+  if (c.kind === 'immunity') { s.season.immune = [winners[0]]; if (me && pass && passIsSafe(s) && winners[0] !== me) s.season.immune.push(me); if (me && !pass) failed(s, 'ligtas'); }
+  else if (me && !pass && d.mode === 'team' && !winners.includes(me)) { failed(s, 'team'); for (const id of c.teams.find((t) => t.includes(me)) ?? []) if (id !== me) bump(s, id, me, { respect: -4, resentment: 5 }, `Sinisi sa talo ng team sa ${d.name}`); }
+  const res: ChallengeResult = { challengeId: d.id, t: s.time, kind: c.kind, mode: d.mode, teams: c.teams, rounds: c.rounds, totals, winners, reward: c.kind === 'immunity' ? `Ligtas sa susunod na nominasyon. ${d.reward}` : d.reward, consequence: d.consequence, ...(me ? { player: { score: c.playerSkill!, pass, safe: c.kind === 'immunity' && s.season.immune.includes(me) } } : {}) };
   s.season.challenges.push(res); const wn = winners.map((i) => H(s, i).nickname).join(', ');
   emit(s, 'challenge', winners, `${wn} ang panalo sa ${d.name}!${c.kind === 'immunity' ? ' Ligtas sa susunod na nominasyon.' : ''}`, 46, 3, { big: true }); return res;
 }
+
+/** With five or more left, passing the Ligtas Challenge is enough. Below that only the winner is safe, so a ballot always has two names to pick from. */
+export const passIsSafe = (s: GameState) => inHouse(s).length >= 5;
+function failed(s: GameState, what: PlayerFail) { const f = (s.season.fails ??= []); if (!f.includes(what)) f.push(what); }
+const BLAME: [PlayerFail, number, string][] = [['task', 22, 'Dahil kay {o}, bagsak kami sa weekly task.'], ['team', 13, 'Natalo ang team namin dahil kay {o}.'], ['ligtas', 9, 'Bumagsak si {o} sa Ligtas Challenge. Mahina ang laban niya.']];
 
 /** Who a housemate would nominate and why, from real relationships and strategy. */
 export function chooseNominees(s: GameState, v: Housemate): NominationBallot {
@@ -103,6 +110,7 @@ export function chooseNominees(s: GameState, v: Housemate): NominationBallot {
       [r.resentment * 0.75, `Hindi ko pa nakakalimutan ang ginawa ni ${o.nickname}.`], [r.jealousy * 0.6, `Hindi ako komportable kay ${o.nickname} ngayon.`], [Math.max(0, -r.friendship) * 0.6 + 6, `Hindi kami masyadong nagkakaintindihan ni ${o.nickname}.`],
       [(r.rivalry * 0.4 + Math.max(0, o.popularity - 48) * 0.6 + o.stats.wins * 4) * strat * 1.3, `Malakas si ${o.nickname}. Laro ito, kaya siya.`], [Math.max(0, 34 - r.trust) * 0.6, `Hindi ko pa buo ang tiwala kay ${o.nickname}.`], [Math.max(0, 55 - o.skills.cleaning) * 0.14 * (s.house.clean < 60 ? 1.6 : 0.6), `Kulang sa kilos sa bahay si ${o.nickname}.`],
     ];
+    if (o.id === s.playerId) for (const [k, n, t] of BLAME) if (s.season.fails?.includes(k)) why.push([n, t.replace('{o}', o.nickname)]);
     why.sort((a, b) => b[0] - a[0]); const shield = Math.max(0, r.friendship) * 0.55 + r.loyalty * 0.3 + (allied(s, v.id, o.id) ? 22 - strat * 9 : 0) + (partnerOf(s, v.id) === o.id ? 60 : 0);
     return { o, score: why.reduce((x, w) => x + w[0], 0) - shield + range(s, 0, 9), reason: why[0][1] };
   }).sort((a, b) => b.score - a.score);
@@ -143,6 +151,8 @@ export function tickShow(s: GameState) {
   while (S.schedule.length && S.schedule[0].t <= s.time) S.pendingLive.push(S.schedule.shift()!);
   if (!S.live && S.pendingLive.length) dispatch(s, S.pendingLive.shift()!);
   if (S.live) tickLive(s, S.live);
+  // The day's weekly-task game comes up by itself at four if the player has not started it.
+  { const hr = (s.time % 1440) / 60; if (hr >= 16 && hr < 22 && !S.pendingLive.length && taskReady(s)) s.pendingPick = 'task'; }
   for (const m of S.missions) if (m.status === 'active' && s.time > m.deadline) { m.status = 'failed'; const h = H(s, m.who); feel(h, 'embarrassed', 20); s.house.groceries = Math.max(0, s.house.groceries - 3); emit(s, 'mission', [m.who], `Nabigo si ${h.nickname} sa secret mission. Bawas groceries ang bahay.`, 26, -1); }
 }
 
@@ -204,21 +214,23 @@ function tickNomination(s: GameState, L: LiveShow, el: number, go: (st: LiveShow
 
 function end(s: GameState) { s.season.live = null; release(s); }
 function nextWeek(s: GameState) {
-  const S = s.season; S.nominees = []; S.voting = null; if (inHouse(s).length <= S.rules.finalists) { buildFinals(s); return; }
+  const S = s.season; S.nominees = []; S.voting = null; S.fails = []; if (inHouse(s).length <= S.rules.finalists) { buildFinals(s); return; }
   S.week++; S.weekStartDay = dayOf(s.time) + 1; buildWeek(s);
 }
 
 export function startWeeklyTask(s: GameState) {
-  const S = s.season, prev = S.weeklyTask?.id, d = pick(s, WEEKLY_TASKS.filter((w) => w.id !== prev)), n = inHouse(s).length, days = S.rules.weekDays === 7 ? 5 : 3; const ok = S.weeklyTask ? S.weeklyTask.success : true;
+  const S = s.season, prev = S.weeklyTask?.id, d = pick(s, WEEKLY_TASKS.filter((w) => w.id !== prev)), n = inHouse(s).length, days = S.rules.weekDays === 7 ? 3.3 : 2.3; const ok = S.weeklyTask ? S.weeklyTask.success : true;
   if (S.week > 1) { s.house.groceries += Math.round(n * 2.2 * S.rules.weekDays * (ok ? 1 : 0.62)); s.house.budget = ok ? 6500 : 3500; }
   S.weeklyTask = { id: d.id, name: d.name, text: d.text, metric: d.metric, goal: Math.round(d.perHead * n * days * 0.62), progress: 0, done: false };
   emit(s, 'weeklyTask', [], `Weekly task: ${d.name}. ${d.text}${S.week > 1 ? (ok ? ' Buo ang budget ngayong linggo.' : ' Bawas ang budget dahil sa nakaraang task.') : ''}`, 24, 1, { big: true });
 }
 export function resolveWeeklyTask(s: GameState) {
-  const w = s.season.weeklyTask; if (!w || w.done) return; checkShirkers(s, w); w.done = true; w.success = w.progress >= w.goal;
+  const w = s.season.weeklyTask; if (!w || w.done) return; checkShirkers(s, w); w.done = true; const avg = taskAverage(s), me = inHouse(s).find((h) => h.id === s.playerId); if (me && avg !== null) w.playerPass = avg >= PASS;
+  // The player carries the house: a failing average fails the task for everyone.
+  w.success = w.progress >= w.goal && w.playerPass !== false; if (me && w.playerPass === false) { failed(s, 'task'); for (const h of inHouse(s)) if (h !== me) bump(s, h.id, me.id, { respect: -5, resentment: 6 }, `Bumagsak ang ${w.name} dahil sa kanya`); }
   for (const h of inHouse(s)) { feel(h, w.success ? 'proud' : 'sad', 22); feel(h, w.success ? 'happy' : 'irritated', 16); }
   if (!w.success) { const lazy = [...inHouse(s)].sort((a, b) => a.traits.patience - b.traits.patience)[0]; for (const h of inHouse(s)) if (h.id !== lazy.id && chance(s, 0.4)) bump(s, h.id, lazy.id, { respect: -4, resentment: 4 }, 'Sinisi sa bagsak na weekly task'); }
-  emit(s, 'weeklyTask', [], w.success ? `Pasado ang bahay sa ${w.name}! Buo ang budget sa susunod na linggo.` : `Bagsak ang bahay sa ${w.name}. Bawas ang budget.`, 36, w.success ? 3 : -3, { big: true });
+  emit(s, 'weeklyTask', [], w.success ? `Pasado ang bahay sa ${w.name}! Buo ang budget sa susunod na linggo.` : w.playerPass === false ? `Bagsak ang bahay sa ${w.name} dahil kay ${me!.nickname}. Bawas ang budget, at may mga nakatingin nang masama.` : `Bagsak ang bahay sa ${w.name}. Bawas ang budget.`, 36, w.success ? 3 : -3, { big: true });
 }
 
 export function assignMission(s: GameState, who?: string, kind?: string) {

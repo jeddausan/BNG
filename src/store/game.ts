@@ -15,7 +15,7 @@ export interface Toast { id: number; text: string; kind: 'info' | 'good' | 'bad'
 export interface Wheel { x: number; y: number; target?: string; obj?: string }
 
 interface Store {
-  screen: Screen; back: Screen; game: GameState | null; rev: number; speed: number; paused: boolean; selected: string | null; panel: Panel; wheel: Wheel | null; follow: boolean; exterior: boolean; skip: boolean; cam: CamMode; feed: number; radar: boolean;
+  screen: Screen; back: Screen; game: GameState | null; rev: number; speed: number; paused: boolean; selected: string | null; panel: Panel; wheel: Wheel | null; follow: boolean; exterior: boolean; skip: boolean; cam: CamMode; feed: number; radar: boolean; /** Id of a game opened for practice. */ practice: string | null;
   settings: Settings; custom: HousemateProfile[]; editing: HousemateProfile | null; toasts: Toast[]; saves: Omit<Envelope, 'data'>[]; hiddenLive: number | null; lastSaved: number;
   go: (s: Screen) => void; set: (p: Partial<Store>) => void; bump: () => void; toast: (text: string, kind?: Toast['kind']) => void;
   start: (o: NewGameOptions) => void; save: (slot: SlotId, quiet?: boolean) => Promise<boolean>; load: (slot: SlotId) => Promise<void>; remove: (slot: SlotId) => Promise<void>; refreshSaves: () => Promise<void>;
@@ -25,7 +25,7 @@ interface Store {
 }
 let tid = 1;
 export const useStore = create<Store>((set, get) => ({
-  screen: 'menu', back: 'menu', game: null, rev: 0, speed: 1, paused: false, selected: null, panel: null, wheel: null, follow: false, exterior: false, skip: false, cam: 'doll', feed: 0, radar: true,
+  screen: 'menu', back: 'menu', game: null, rev: 0, speed: 1, paused: false, selected: null, panel: null, wheel: null, follow: false, exterior: false, skip: false, cam: 'doll', feed: 0, radar: true, practice: null,
   settings: DEFAULT_SETTINGS, custom: [], editing: null, toasts: [], saves: [], hiddenLive: null, lastSaved: 0,
   go: (screen) => { sfx('tap'); set({ back: get().screen, screen, wheel: null }); }, set: (p) => set(p), bump: () => set({ rev: get().rev + 1 }),
   toast: (text, kind = 'info') => { const id = tid++; set({ toasts: [...get().toasts.slice(-2), { id, text, kind }] }); setTimeout(() => set({ toasts: get().toasts.filter((t) => t.id !== id) }), 4200); },
@@ -37,7 +37,7 @@ export const useStore = create<Store>((set, get) => ({
   setSettings: (p) => { const settings = { ...get().settings, ...p }; set({ settings }); setVolumes(settings.music, settings.sfx); void kvSet('settings', settings).catch(() => {}); },
   saveCustom: (p) => { const custom = [...get().custom.filter((c) => c.id !== p.id), p]; set({ custom }); void kvSet('custom', custom).catch(() => get().toast('Hindi na-save ang housemate.', 'bad')); },
   removeCustom: (id) => { const custom = get().custom.filter((c) => c.id !== id); set({ custom }); void kvSet('custom', custom).catch(() => {}); },
-  quit: async () => { if (get().game && get().settings.autosave) await get().save('auto', true); set({ game: null, screen: 'menu', panel: null, wheel: null, paused: false }); void get().refreshSaves(); },
+  quit: async () => { if (get().game && get().settings.autosave) await get().save('auto', true); set({ game: null, practice: null, screen: 'menu', panel: null, wheel: null, paused: false }); void get().refreshSaves(); },
   act: (f) => { const g = get().game; if (!g) return false; const r = f(g); if (r?.msg) get().toast(r.msg, r.ok ? 'good' : 'bad'); sfx(r && !r.ok ? 'bad' : 'tap'); set({ rev: get().rev + 1 }); return r ? r.ok : true; },
 }));
 

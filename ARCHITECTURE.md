@@ -10,6 +10,7 @@ React + TypeScript + Three.js + Zustand + IndexedDB. The simulation is plain Typ
 | `src/persistence` | Save slots, autosave, migration, repair |
 | `src/render` | 3D house, characters, graffiti, screens, cameras |
 | `src/store` | Zustand store linking the simulation and the UI |
+| `src/games` | Playable games as plain objects (no DOM), and which task or challenge uses each |
 | `src/ui` | Screens, HUD, panels, minigames, audio |
 
 - One simulation minute is one real second at 1x. AI decides at intervals, not per frame.
