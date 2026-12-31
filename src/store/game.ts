@@ -4,12 +4,13 @@ import { newGame, type NewGameOptions } from '../sim/factory';
 import { tick, welcome } from '../sim/engine';
 import { inHouse } from '../sim/social';
 import { deleteSave, kvGet, kvSet, listSaves, loadGame, saveGame, slotName, type Envelope, type SlotId } from '../persistence/saves';
-import { sfx, setVolumes } from '../ui/audio';
+import { cueOf } from '../data/voice';
+import { sfx, setVolumes, speak } from '../ui/audio';
 
 export type Screen = 'menu' | 'new' | 'load' | 'settings' | 'creator' | 'live';
 export type Panel = null | 'profile' | 'relations' | 'log' | 'confessions' | 'show' | 'social' | 'producer' | 'sandbox' | 'stats' | 'save' | 'settings' | 'rulebook';
-export interface Settings { music: number; sfx: number; quality: 'low' | 'medium' | 'high'; bubbles: boolean; status: boolean; skipSleep: boolean; pauseBig: boolean; reduceMotion: boolean; autosave: boolean }
-export const DEFAULT_SETTINGS: Settings = { music: 0.35, sfx: 0.6, quality: 'medium', bubbles: true, status: true, skipSleep: true, pauseBig: true, reduceMotion: false, autosave: true };
+export interface Settings { music: number; sfx: number; /** Volume of Yah's recorded lines. */ voice: number; quality: 'low' | 'medium' | 'high'; bubbles: boolean; status: boolean; skipSleep: boolean; pauseBig: boolean; reduceMotion: boolean; autosave: boolean }
+export const DEFAULT_SETTINGS: Settings = { music: 0.35, sfx: 0.6, voice: 0.9, quality: 'medium', bubbles: true, status: true, skipSleep: true, pauseBig: true, reduceMotion: false, autosave: true };
 export type CamMode = 'doll' | 'walk' | 'cctv';
 export interface Toast { id: number; text: string; kind: 'info' | 'good' | 'bad' }
 export interface Wheel { x: number; y: number; target?: string; obj?: string }
@@ -34,7 +35,7 @@ export const useStore = create<Store>((set, get) => ({
   load: async (slot) => { try { const { state, recovered } = await loadGame(slot); sfx('open'); set({ game: state, screen: 'live', paused: false, speed: 1, selected: state.playerId ?? inHouse(state)[0]?.id ?? state.housemates[0].id, panel: null, wheel: null, hiddenLive: null, exterior: false, skip: false, cam: 'doll', feed: 0, follow: !!state.playerId, rev: get().rev + 1 }); if (recovered) get().toast('Sira ang huling save, kaya binalik ang naunang kopya.', 'info'); } catch (e) { get().toast(`Hindi ma-load. ${e instanceof Error ? e.message : ''}`, 'bad'); } },
   remove: async (slot) => { try { await deleteSave(slot); await get().refreshSaves(); get().toast(`Nabura ang ${slotName(slot)}.`); } catch { get().toast('Hindi mabura ang save.', 'bad'); } },
   refreshSaves: async () => { try { set({ saves: await listSaves() }); } catch { set({ saves: [] }); } },
-  setSettings: (p) => { const settings = { ...get().settings, ...p }; set({ settings }); setVolumes(settings.music, settings.sfx); void kvSet('settings', settings).catch(() => {}); },
+  setSettings: (p) => { const settings = { ...get().settings, ...p }; set({ settings }); setVolumes(settings.music, settings.sfx, settings.voice); void kvSet('settings', settings).catch(() => {}); },
   saveCustom: (p) => { const custom = [...get().custom.filter((c) => c.id !== p.id), p]; set({ custom }); void kvSet('custom', custom).catch(() => get().toast('Hindi na-save ang housemate.', 'bad')); },
   removeCustom: (id) => { const custom = get().custom.filter((c) => c.id !== id); set({ custom }); void kvSet('custom', custom).catch(() => {}); },
   quit: async () => { if (get().game && get().settings.autosave) await get().save('auto', true); set({ game: null, practice: null, screen: 'menu', panel: null, wheel: null, paused: false }); void get().refreshSaves(); },
@@ -43,7 +44,7 @@ export const useStore = create<Store>((set, get) => ({
 
 export async function boot() {
   try { const s = await kvGet<Partial<Settings>>('settings'); if (s) useStore.setState({ settings: { ...DEFAULT_SETTINGS, ...s } }); const c = await kvGet<HousemateProfile[]>('custom'); if (Array.isArray(c)) useStore.setState({ custom: c }); } catch { useStore.getState().toast('Hindi mabuksan ang local storage. Hindi mase-save ang laro.', 'bad'); }
-  const st = useStore.getState().settings; setVolumes(st.music, st.sfx); if (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches) useStore.setState({ settings: { ...st, reduceMotion: true } }); await useStore.getState().refreshSaves();
+  const st = useStore.getState().settings; setVolumes(st.music, st.sfx, st.voice); if (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches) useStore.setState({ settings: { ...st, reduceMotion: true } }); await useStore.getState().refreshSaves();
 }
 
 /** Clock: turns real seconds into fixed simulation steps, with a per-frame budget so fast-forward never freezes the page. */
@@ -55,7 +56,7 @@ export function advance(realDt: number) {
     const cast = inHouse(g); clock.asleep = cast.length > 0 && cast.every((h) => h.asleep || h.action?.def === 'sleep'); clock.rate = st.skip ? 60 : clock.asleep && st.settings.skipSleep ? Math.max(st.speed, 24) : st.speed;
     acc += Math.min(realDt, 0.1) * clock.rate; const step = clock.rate > 6 ? 0.25 : STEP, t0 = performance.now();
     while (acc >= step) { tick(g, step); acc -= step; if (g.pendingPick || performance.now() - t0 > 9) { acc = 0; break; } }
-    const L = g.season.live; if (L && L.startedAt !== lastLive) { lastLive = L.startedAt; sfx('gong'); if (st.skip) useStore.setState({ skip: false }); if (st.settings.pauseBig && st.speed > 3 && ['eviction', 'finale', 'hearing'].includes(L.kind)) useStore.setState({ speed: 1 }); useStore.setState({ hiddenLive: null }); }
+    const L = g.season.live; if (L && L.startedAt !== lastLive) { lastLive = L.startedAt; sfx('gong'); const cue = cueOf(L); if (cue) void speak(cue); if (st.skip) useStore.setState({ skip: false }); if (st.settings.pauseBig && st.speed > 3 && ['eviction', 'finale', 'hearing'].includes(L.kind)) useStore.setState({ speed: 1 }); useStore.setState({ hiddenLive: null }); }
     const day = Math.floor(g.time / 1440); if (day !== lastDay) { lastDay = day; saveT = 999; }
   }
   if (st.skip && (g.pendingPick || g.season.phase === 'finished')) useStore.setState({ skip: false });

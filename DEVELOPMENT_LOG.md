@@ -1,6 +1,7 @@
 # Development log
 
 ## 2026-12-31
+- Yah speaks: five recorded lines (`public/voice`, `src/data/voice.ts`, `speak()` in `src/ui/audio.ts`) for season start, Ligtas Challenge, nomination, pass and fail, with a "Boses ni Yah" volume in Settings. Voice made with ElevenLabs (Roger).
 - Replaced the wall signs that echoed the old poster with ten original geng geng signs.
 - Replaced the supplied lettering poster with three original posters drawn in code (`src/render/pinoy.ts`) and removed its image file.
 - Playable games (`src/games/engines.ts`, `catalog.ts`): 13 canvas games plus quizzes, one themed game for each weekly task and challenge, with practice under Show > Mga laro. The 3D house stops drawing while a game is on.

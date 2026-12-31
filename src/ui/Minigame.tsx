@@ -6,7 +6,7 @@ import { VOICE_INFO } from '../data/cast';
 import { submitMinigame, submitTask } from '../sim/commands';
 import { passIsSafe } from '../sim/show';
 import { GAMES, TRIVIA } from '../games/catalog';
-import { sfx } from './audio';
+import { sfx, speak } from './audio';
 import { GameBoard } from './GameBoard';
 import { Btn, Modal } from './bits';
 
@@ -35,6 +35,7 @@ function Play({ id, mode, onDone, onClose }: { id: string; mode: Mode; onDone: D
   const g = useGame(), [go, setGo] = useState(0), [score, setScore] = useState<number | null>(null), spec = GAMES[id], sole = mode === 'ligtas' && !passIsSafe(g), shift = (g.season.weeklyTask?.plays?.length ?? 0) + 1, need = Math.round(PASS * 100);
   const stake = { ligtas: sole ? `Kaunti na lang kayo: ang panalo lang ang ligtas. Kapag mababa sa ${need}%, siguradong hindi ikaw.` : `${need}% pataas, ligtas ka sa nominasyon. Kapag bumagsak, puwede kang ma-nominate.`, team: `Kapag mababa sa ${need}% at natalo ang team mo, ikaw ang sisisihin sa nominasyon.`, reward: 'Panalo ang may pinakamataas na score.', task: `Laro ${shift} ng ${TASK_SHIFTS}. Kapag mababa sa ${need}% ang average mo, bagsak ang buong bahay at ikaw ang sisisihin.`, practice: 'Ensayo lang. Walang epekto sa season.' }[mode];
   const kind = { ligtas: 'Ligtas Challenge', team: 'Team Challenge', reward: 'Challenge', task: 'Weekly Task', practice: 'Ensayo' }[mode], pass = score !== null && score >= PASS;
+  useEffect(() => { if (score !== null) void speak(score >= PASS ? 'pasado' : 'bagsak'); }, [score]);
   const verdict = pass ? { ligtas: sole ? 'Pasado! Pero ang panalo lang ang ligtas. Abangan ang resulta.' : 'Ligtas ka sa susunod na nominasyon!', team: 'Hindi ikaw ang problema ng team.', reward: 'May laban ka rito!', task: 'Ambag na ambag! Umusad ang task ng bahay.', practice: 'Handa ka na, lods.' }[mode] : { ligtas: 'Hindi ka ligtas. Puwede kang ma-nominate.', team: 'Kapag natalo ang team, alam na kung sino ang tuturo-turo.', reward: 'Malabo na ang panalo. Bawi next time.', task: 'Bumaba ang average mo. Bawi bukas bago pa sila magalit.', practice: 'Awit. Isa pa!' }[mode];
   return <Modal title={nameOf(id)} onClose={mode === 'practice' ? onClose : undefined}><div className={`gm ${go && score === null ? 'on' : ''}`}>
     {!go ? <><span className="stick">{kind}</span><p className="how">{spec.how}</p><p className={mode === 'practice' ? 'dim' : 'stake'}>{stake}</p><Btn kind="gold" className="big" onClick={() => setGo(1)}>Game!</Btn></>
