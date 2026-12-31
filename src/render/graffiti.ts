@@ -4,8 +4,8 @@ import { canvasTex } from './textures';
 import { GAME } from '../data/brand';
 
 export const SPRAY = { ink: '#15141a', yellow: '#ffd400', pink: '#ff2e88', cyan: '#19c9e6', lime: '#a6e22e', orange: '#ff7a1a', red: '#e8303a', white: '#ffffff' };
-const G = (px: number) => `${px}px "Sedgwick Ave Display", "Permanent Marker", cursive`;
-type C = CanvasRenderingContext2D;
+export const G = (px: number) => `${px}px "Sedgwick Ave Display", "Permanent Marker", cursive`;
+export type C = CanvasRenderingContext2D;
 
 /** Soft paint specks and runs around a piece. */
 function mist(c: C, r: () => number, x: number, y: number, w: number, h: number, col: string, n = 90) { c.save(); c.fillStyle = col; for (let i = 0; i < n; i++) { c.globalAlpha = 0.25 + r() * 0.6; const a = r() * 6.283, d = 0.7 + r() * 0.5; c.beginPath(); c.arc(x + Math.cos(a) * w * 0.5 * d, y + Math.sin(a) * h * 0.5 * d, 0.8 + r() ** 3 * h * 0.03, 0, 7); c.fill(); } c.restore(); }
@@ -17,17 +17,17 @@ export function throwUp(c: C, r: () => number, text: string, x: number, y: numbe
   c.fillStyle = low; for (let i = 0; i < 5; i++) { const dx = (r() - 0.5) * w * 0.85, L = px * (0.12 + r() * 0.26), t = px * 0.018; c.fillRect(dx, px * 0.28, t, L); c.beginPath(); c.arc(dx + t / 2, px * 0.28 + L, t * 1.1, 0, 7); c.fill(); } c.restore();
 }
 /** Quick one-line marker tag. */
-function tag(c: C, text: string, x: number, y: number, px: number, col: string, rot = -0.08) { c.save(); c.translate(x, y); c.rotate(rot); c.font = G(px); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.strokeStyle = col; c.lineWidth = px * 0.04; c.fillStyle = col; c.fillText(text, 0, 0); c.strokeText(text, 0, 0); c.lineWidth = px * 0.06; c.lineCap = 'round'; const w = c.measureText(text).width; c.beginPath(); c.moveTo(-w * 0.45, px * 0.52); c.quadraticCurveTo(0, px * 0.7, w * 0.5, px * 0.42); c.stroke(); c.restore(); }
-function crown(c: C, x: number, y: number, s: number, col: string) { c.save(); c.strokeStyle = col; c.lineWidth = s * 0.17; c.lineJoin = c.lineCap = 'round'; c.beginPath(); c.moveTo(x - s, y + s * 0.55); c.lineTo(x - s * 1.1, y - s * 0.4); c.lineTo(x - s * 0.45, y + s * 0.1); c.lineTo(x, y - s * 0.75); c.lineTo(x + s * 0.45, y + s * 0.1); c.lineTo(x + s * 1.1, y - s * 0.4); c.lineTo(x + s, y + s * 0.55); c.closePath(); c.stroke(); c.restore(); }
+export function tag(c: C, text: string, x: number, y: number, px: number, col: string, rot = -0.08) { c.save(); c.translate(x, y); c.rotate(rot); c.font = G(px); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.strokeStyle = col; c.lineWidth = px * 0.04; c.fillStyle = col; c.fillText(text, 0, 0); c.strokeText(text, 0, 0); c.lineWidth = px * 0.06; c.lineCap = 'round'; const w = c.measureText(text).width; c.beginPath(); c.moveTo(-w * 0.45, px * 0.52); c.quadraticCurveTo(0, px * 0.7, w * 0.5, px * 0.42); c.stroke(); c.restore(); }
+export function crown(c: C, x: number, y: number, s: number, col: string) { c.save(); c.strokeStyle = col; c.lineWidth = s * 0.17; c.lineJoin = c.lineCap = 'round'; c.beginPath(); c.moveTo(x - s, y + s * 0.55); c.lineTo(x - s * 1.1, y - s * 0.4); c.lineTo(x - s * 0.45, y + s * 0.1); c.lineTo(x, y - s * 0.75); c.lineTo(x + s * 0.45, y + s * 0.1); c.lineTo(x + s * 1.1, y - s * 0.4); c.lineTo(x + s, y + s * 0.55); c.closePath(); c.stroke(); c.restore(); }
 
 /** The game's name as a wall piece, used by the marquee, scoreboard and posters. */
 export function nameplate(c: C, r: () => number, x: number, y: number, w: number, h: number) { const [a, b] = [GAME.slice(0, GAME.lastIndexOf(' ')), GAME.slice(GAME.lastIndexOf(' ') + 1)]; if (w > h * 2) { throwUp(c, r, a, x - w * 0.2, y, h * 0.62, w * 0.5, SPRAY.yellow, SPRAY.orange, SPRAY.ink, SPRAY.ink); throwUp(c, r, b.toUpperCase(), x + w * 0.26, y, h * 0.95, w * 0.46, SPRAY.pink, SPRAY.red); } else { throwUp(c, r, a, x, y - h * 0.33, h * 0.34, w * 0.8, SPRAY.yellow, SPRAY.orange, SPRAY.ink, SPRAY.ink); throwUp(c, r, b.toUpperCase(), x, y + h * 0.17, h * 0.54, w * 0.92, SPRAY.pink, SPRAY.red); } }
 export const signTex = () => canvasTex(1024, 256, (c, r) => { c.fillStyle = '#1b1a20'; c.fillRect(0, 0, 1024, 256); for (let i = 0; i < 500; i++) { c.globalAlpha = r() * 0.12; c.fillStyle = '#fff'; c.fillRect(r() * 1024, r() * 256, 2, 2); } c.globalAlpha = 1; crown(c, 70, 66, 34, SPRAY.cyan); nameplate(c, r, 520, 132, 900, 210); });
-const clear = (w: number, h: number, f: (c: C, r: () => number) => void) => canvasTex(w, h, f);
-const blockWall = (w: number, h: number, f: (c: C, r: () => number) => void) => canvasTex(w, h, (c, r) => { c.fillStyle = '#a9a59d'; c.fillRect(0, 0, w, h); const bh = h / 4, bw = bh * 2; for (let y = 0; y < 4; y++) for (let x = -1; x < w / bw + 1; x++) { c.fillStyle = `rgba(${r() > 0.5 ? '255,255,255' : '40,36,34'},${r() * 0.13})`; c.fillRect(x * bw + (y % 2 ? bh : 0) + 1.5, y * bh + 1.5, bw - 3, bh - 3); c.strokeStyle = 'rgba(60,56,52,.55)'; c.lineWidth = 2; c.strokeRect(x * bw + (y % 2 ? bh : 0), y * bh, bw, bh); } f(c, r); });
+export const clear = (w: number, h: number, f: (c: C, r: () => number) => void) => canvasTex(w, h, f);
+export const blockWall = (w: number, h: number, f: (c: C, r: () => number) => void) => canvasTex(w, h, (c, r) => { c.fillStyle = '#a9a59d'; c.fillRect(0, 0, w, h); const bh = h / 4, bw = bh * 2; for (let y = 0; y < 4; y++) for (let x = -1; x < w / bw + 1; x++) { c.fillStyle = `rgba(${r() > 0.5 ? '255,255,255' : '40,36,34'},${r() * 0.13})`; c.fillRect(x * bw + (y % 2 ? bh : 0) + 1.5, y * bh + 1.5, bw - 3, bh - 3); c.strokeStyle = 'rgba(60,56,52,.55)'; c.lineWidth = 2; c.strokeRect(x * bw + (y % 2 ? bh : 0), y * bh, bw, bh); } f(c, r); });
 
-type Own = (THREE.Material | THREE.Texture)[];
-function decal(g: THREE.Object3D, own: Own, t: THREE.Texture, w: number, h: number, x: number, y: number, z: number, ry = 0, solid = false) { const m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.88, transparent: !solid, depthWrite: solid, polygonOffset: true, polygonOffsetFactor: -2 }); own.push(t, m); const me = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); me.position.set(x, y, z); me.rotation.y = ry; me.receiveShadow = true; g.add(me); }
+export type Own = (THREE.Material | THREE.Texture)[];
+export function decal(g: THREE.Object3D, own: Own, t: THREE.Texture, w: number, h: number, x: number, y: number, z: number, ry = 0, solid = false) { const m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.88, transparent: !solid, depthWrite: solid, polygonOffset: true, polygonOffsetFactor: -2 }); own.push(t, m); const me = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); me.position.set(x, y, z); me.rotation.y = ry; me.receiveShadow = true; g.add(me); }
 
 /** Pieces sprayed straight on the front and side walls of the contemporary facade. */
 export function sprayExterior(g: THREE.Object3D, own: Own) {
@@ -36,7 +36,6 @@ export function sprayExterior(g: THREE.Object3D, own: Own) {
 }
 /** Tags inside. `inner` only shows in walk and CCTV views. */
 export function sprayInterior(inner: THREE.Object3D, own: Own) {
-  decal(inner, own, clear(620, 420, (c, r) => { throwUp(c, r, 'SPILL', 310, 150, 210, 580, SPRAY.cyan, SPRAY.lime); throwUp(c, r, 'MO NA', 310, 310, 170, 540, SPRAY.pink, SPRAY.orange); }), 2.5, 1.7, 18.9, 1.7, 5, -Math.PI / 2);
   decal(inner, own, clear(760, 420, (c, r) => { throwUp(c, r, 'KAIN', 260, 160, 220, 480, SPRAY.orange, SPRAY.red); throwUp(c, r, 'HUGAS', 470, 310, 170, 540, SPRAY.cyan, SPRAY.lime); }), 2.6, 1.44, 19.1, 1.8, 5, Math.PI / 2);
   decal(inner, own, clear(900, 380, (c, r) => { throwUp(c, r, 'WALANG KALAT', 450, 170, 200, 860, SPRAY.lime, SPRAY.cyan); tag(c, 'charot, meron', 620, 322, 62, SPRAY.pink); }), 3, 1.27, 8.4, 1.75, 8.09);
 }

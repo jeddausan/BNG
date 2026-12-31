@@ -109,7 +109,7 @@ export interface Rumor {
   text: string; knownBy: string[]; exposed: boolean; t: number;
 }
 
-export interface Confession { id: number; t: number; who: string; text: string[]; topic: string; seen: boolean }
+export interface Confession { id: number; t: number; who: string; text: string[]; topic: string; seen: boolean; /** Yah's comeback. Missing in older saves. */ yah?: string }
 
 export type EventType =
   | 'enter' | 'announce' | 'chat' | 'joke' | 'roast' | 'gossip' | 'flirt' | 'argue' | 'comfort' | 'apologize'

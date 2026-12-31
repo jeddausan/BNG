@@ -7,7 +7,7 @@ import { inHouse, rel, H, recall, remember, emit } from '../src/sim/social';
 import { findPath, isReachable, isWalkable, sameSpace } from '../src/sim/nav';
 import { GATHER, OBJECTS } from '../src/data/houseLayout';
 import { BANK, VOICE_KEY } from '../src/dialogue/bank';
-import { CONFESS } from '../src/dialogue/confessions';
+import { CONFESS, TOPIC_TAG } from '../src/dialogue/confessions';
 import * as cmd from '../src/sim/commands';
 
 describe('navigation', () => {
@@ -30,7 +30,7 @@ describe('season', () => {
     expect(s.season.phase).toBe('finished'); expect(s.season.winner).toBeTruthy(); expect(s.season.evictions.length).toBe(n - 3 < 0 ? 0 : n - s.season.rules.finalists);
     expect(new Set(s.housemates.map((h) => h.placement)).size).toBe(n); expect(clash).toBe(0); expect(bad / checks).toBeLessThan(0.02);
     for (const a of ['sleep', 'eat', 'cook', 'shower', 'dishes', 'clean', ...(n > 4 ? ['exercise'] : []), 'confess', 'social']) expect(seen, a).toContain(a);
-    expect(Object.keys(start).some((k) => Math.abs(s.rels[k].friendship - start[k].friendship) > 20)).toBe(true); expect(s.social.posts.length).toBeGreaterThan(20); expect(s.confessions.length).toBeGreaterThan(5);
+    expect(Object.keys(start).some((k) => Math.abs(s.rels[k].friendship - start[k].friendship) > 20)).toBe(true); expect(s.social.posts.length).toBeGreaterThan(20); expect(s.confessions.length).toBeGreaterThan(5); for (const c of s.confessions) { expect(c.yah, c.topic).toBeTruthy(); expect([...c.text, c.yah].join(' ')).not.toMatch(/[{}]|undefined/); expect(TOPIC_TAG[c.topic], c.topic).toBeTruthy(); }
     const total = [...lines.values()].reduce((a, b) => a + b, 0); expect(lines.size / total).toBeGreaterThan(0.25); for (const l of lines.keys()) expect(l).not.toMatch(/\{|undefined|sa yung|  /);
     for (const e of s.social.posts) expect(e.eventId).toBeTypeOf('number');
   }, 60000);

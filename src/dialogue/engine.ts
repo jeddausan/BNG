@@ -173,7 +173,7 @@ export function script(s: GameState, intent: IntentId, a: Housemate, b: Housemat
 }
 
 /** Picks what is most on this housemate's mind and says it to the camera. */
-export function confess(s: GameState, h: Housemate): { topic: string; text: string[] } {
+export function confess(s: GameState, h: Housemate): { topic: string; text: string[]; yah: string } {
   const others = inHouse(s).filter((o) => o.id !== h.id);
   const opts: { w: number; topic: string; c: Ctx }[] = []; const mem = (id: string, sign: number) => recall(s, h, id, (m) => m.valence * sign > 0)[0];
   for (const o of others) {
@@ -203,7 +203,7 @@ export function confess(s: GameState, h: Housemate): { topic: string; text: stri
   const text = [say(s, 'open', h, null, {}, CONFESS), say(s, first.topic, h, null, first.c, CONFESS)];
   if (second) text.push(say(s, second.topic, h, null, second.c, CONFESS));
   text.push(say(s, 'end', h, null, {}, CONFESS));
-  return { topic: first.topic, text };
+  return { topic: first.topic, text, yah: fill(s, choose(s, CONFESS, `yah.${first.topic}`, h.voice), h, null, first.c) };
 }
 
 /** Freeform line for sandbox dialogue testing. */

@@ -81,7 +81,7 @@ add('sink', 'Lababo', 13.75, 5, 0.5, 1, W, [[-0.5, 0, E, 'wash']]); add('toilet'
 add('shower', 'Shower', 11, 15.5, 1, 1, N, [[0, 0, N, 'shower']]); add('shower', 'Shower', 13, 15.5, 1, 1, N, [[0, 0, N, 'shower']]);
 add('sink', 'Lababo', 13.75, 12.5, 0.5, 1, W, [[-0.5, 0, E, 'wash']]); add('toilet', 'CR', 10.5, 13.25, 1, 0.5, E, [[0.1, 0, E, 'sit', 0.42]]);
 // Confession room
-add('confessChair', 'Confession Chair', 16.5, 4.5, 1, 1, S, [[0, 0, S, 'sit', 0.46]]); add('camera', 'Production camera', 15, 6.75, 0.5, 0.5, N);
+add('confessChair', 'Trono ng Chismis', 16.5, 4.5, 1, 1, S, [[0, 0, S, 'sit', 0.46]]); add('camera', 'Production camera', 15, 6.75, 0.5, 0.5, N);
 add('camera', 'Studio camera', 17.75, 0.75, 0.5, 0.5, S); for (const x of [6.25, 24.25]) add('rack', 'Monitor rack', x, 0.75, 1.5, 0.5, S); add('camera', 'Studio camera', 0.75, 12.75, 0.5, 0.5, E);
 // Kitchen
 add('fridge', 'Ref', 19.5, 2.5, 1, 1, S, [[0, 1, N, 'reach']]); add('counter', 'Counter', 20.5, 2.5, 1, 1);

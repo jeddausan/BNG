@@ -80,7 +80,7 @@ clo: Ang plano ko, maging iconic. Pangalawa lang si {X} diyan.
 any: Nominado ako. Masakit, hindi ko itatanggi. Gusto ko pang manatili. | Tinatanong ko kung ano ang mali ko. Pero lalaban ako.
 kan: Nominado ako. First time kong ma-nominate na walang award.
 qui: Nominado. Okay. ...Hindi okay.
-dra: NOMINADO AKO, DIREK! Ang puso ko, nominado rin sa pagkabasag!
+dra: NOMINADO AKO, YAH! Ang puso ko, nominado rin sa pagkabasag!
 com: Sige, i-nominate nila ako. Babalik ako na mas malakas.
 sof: Nominado ako. Sana hindi sila nahirapan sa desisyon nila. ...Ang sakit pala.
 clo: Nominado ako, so... trending na ba? #Save{S}?
@@ -146,3 +146,157 @@ clo: Don't forget to vote! Love you, bye! | And cut. Ang ganda no'n.
 str: Off the record 'yan, kung may ganoon. | 'Yan ang bilang ko ngayon.
 pea: Salamat. Gumaan ako. | Balik na ako, baka may nag-aaway na.
 `);
+
+/** Street layer: more punchlines for each topic, plus Yah's comeback (`yah.<topic>`). Sad topics get a kind answer, not a roast. */
+const STREET = parseBank(`
+# open
+any: Yah, pa-spill. Puno na ang tangke. | Okay, naka-upo na ako sa trono. Simulan na ang drama. | Yah, wala munang judge ha. Mamaya na.
+mar: Yah, isara ang pinto. Hindi 'to chismis, public service 'to. | Mhie, este Yah, may tea ako. Mainit pa, bagong kulo.
+kan: Yah, gulong ang upuan? Kaya pala umiikot ang buhay ko. | Monobloc na may korona. Ako 'to, mura pero may dating.
+qui: Upo lang ako. Tapos alis.
+dra: Yah, ihanda ang timba. Hindi 'to patak, baha 'to!
+fli: Yah, bagay ba sa akin ang trono? Hanap ko na lang, ka-share.
+com: Yah, bilisan natin. May mga tatalunin pa ako.
+sof: Yah, puwede po bang humingi ng tissue? Dalawa po. Sige, isang rolyo.
+clo: Yah, 'yung anggulong mukhang mayaman ha. | Mic check. Main character, reporting for duty.
+str: Yah, off cam ba 'to? Hindi? Sige, babaguhin ko ang kuwento.
+pea: Yah, dito muna ako. Sa labas, apat ang nag-aaway sa isang kutsara.
+
+# like
+any: Si {X}, solid. Pag may ulam 'yan, may ulam din ako. | Kay {X} lang ako kampante. Alam niya ang baho ko, tahimik pa rin siya.
+mar: Si {X}, legit. Nagkuwento ako, hindi kumalat. Kinabahan nga ako, sira ba siya?
+kan: Si {X}, pag bumagsak ako, tatawa muna bago tumulong. Ganoon ang tunay.
+clo: Si {X}, taga-picture ko 'yan. Kita pati paa. 'Yan ang loyalty.
+
+# dislike
+any: Si {X}, Yah, parang group project. Ako ang gumagawa, siya ang nagre-report. | Dahil sa {M2}, naka-mute na sa puso ko si {X}. | Ayoko ng gulo, Yah. Pero si {X}, naka-subscribe yata sa gulo.
+mar: Si {X}, plastic. Kung ibebenta sa junk shop, paldo tayo.
+kan: Si {X}, parang signal sa probinsya. Nandiyan pag hindi mo kailangan. | Hindi ko sinasabing masama si {X}. Sinasabi ko lang na lumalayo pati lamok.
+dra: Pinatawad ko na si {X}! ...Bukas. Ngayon, hindi pa!
+com: Si {X}, ang ingay sa sala, ang tahimik sa challenge.
+fli: Kahit si {X}, hindi ko mabola. Ganoon na kalala.
+
+# crush
+any: Yah, marupok ako. Ngumiti lang si {X}, may pangalan na ang magiging anak namin. | Si {X}... wala lang. Wala lang talaga. Yah, bakit ako pinagpapawisan?
+mar: Yah, ako ang source, ako ang topic, ako ang biktima. Crush ko si {X}.
+kan: Tinanong ako ni {X} kung kumain na ako. Yah, busog ako hanggang Huwebes.
+fli: Ako ang bumabanat, pero kay {X}, ako ang tinatamaan. Mali ang direksyon!
+sof: Tinirhan ko ng ulam si {X}. Sabi ko sobra. Yah, hindi 'yon sobra. Akin 'yon.
+qui: Binati ako ni {X}. Sabi ko, 'Thursday.' Miyerkules pa noon.
+
+# violator
+any: Yah, sa {N}, guilty. Pero grabe ang CCTV ninyo, pati konsensya ko nahagip. | Akala ko lusot ang {N}. Nakalimutan kong walo ang camera dito.
+kan: Yah, hindi ako pasaway. Advance lang ako mag-explore ng bawal.
+clo: Yung {N}, aminado. Pero aminin din natin, ang ganda ng pasok ko sa frame.
+
+# blamed
+any: Isa ang nagkamali, lahat naghugas. Salamat, {X}. Ang kinis na ng kamay ko.
+kan: Si {X} ang nag-order ng kasalanan, kami ang nagbayad. Wala man lang sukli.
+dra: Inosente ako, Yah! Dinamay ako ni {X}! Kuko ko ang nagbayad!
+
+# strategy
+any: Kaibigan ko si {X}. Kaya nga alam ko kung saan siya matatalo. | Tahimik lang ako, Yah. Pero si {X}, may sariling pahina na sa notes ko.
+mar: Hindi ako naninira, Yah. Naglalabas lang ako ng impormasyon kay {X} nang paunti-unti. Parang teleserye.
+kan: Ang strategy ko kay {X}, patawanin siya hanggang makalimutan niyang kalaban ako.
+com: Si {X}, warm-up. Finals ang totoong laban.
+str: Tatlong hakbang na akong nauna kay {X}. Yung pang-apat, iniisip ko pa.
+
+# nominated
+any: Nominado ako, Yah. Kanina lang nakikikain sila sa ulam ko. | So nominado ako. Ang sarap pa naman ng yakap nila kanina. May resibo pala.
+mar: Nominado ako at HULI kong nalaman? Ako?! Nakakahiya sa propesyon ko.
+kan: Nominado ako. Sabi nila, walang personalan. Buong pangalan ko ang sinabi.
+fli: Nominado ako. Ganito pala ma-reject nang by group.
+pea: Ako na ang taga-ayos, ako pa ang nominado. Sige, peace pa rin. Masakit na peace.
+
+# won
+any: Paldo, Yah! Sana nakita ng nagsabing hanggang kain lang ako! | Panalo! Hindi ako mayabang. Pero pakiulit nga 'yung replay, mga anim.
+clo: Panalo, naka-ayos pa ang buhok. Ganyan ang multitasking.
+sof: Nanalo ako, Yah! Naiyak ako. Naiyak din ako kahapon, pero iba 'to.
+
+# lost
+any: Awit, Yah. Binigay ko ang best ko. Hindi pala kasya. | Talo. Pero sa pagod, ako ang champion.
+dra: Natalo ako, Yah! Pakibaba ng bandila sa kalahati!
+clo: Talo, pero ako ang may pinakamagandang slow-mo. Moral victory.
+
+# secret
+any: Yah, atin-atin lang, tapos ng walong camera: {secret}. | Okay, eto na ang sikretong malupit: {secret}. Pag kumalat, si Yah ang suspek.
+mar: Lagi akong may chismis sa iba. Ngayon, sa sarili ko naman: {secret}. Ang sakit pala sa ganitong side.
+
+# lonely
+any: Ang ingay ng bahay, Yah. Pero 'yung boses na hinahanap ko, nasa labas.
+kan: Ako ang nagpapatawa rito, Yah. Minsan gusto ko ring may magtanong kung okay ako.
+mar: Alam ko ang kuwento ng lahat. Wala pang nagtatanong ng sa akin.
+
+# irritated
+any: Yah, isang 'relax ka lang' na lang, hindi na ako magre-relax. | May umubos ng ulam at nag-iwan ng isang butil. Isang butil, Yah. Para hindi siya ang maghuhugas.
+kan: Yah, 'yung pasensya ko, parang load. Expired na, wala pang promo.
+sof: Mabait ako, Yah. Pero nag-uumpisa nang mag-resign ang pagiging mabait ko.
+
+# happy
+any: Good vibes, Yah. Walang nag-away, may kanin pa. Ano pa ba ang hahanapin ko? | Ang saya ko, Yah. Kinakabahan tuloy ako, baka may bayad.
+kan: Masaya ako, Yah. Paki-screenshot, bihira 'to.
+
+# evictedfriend
+any: Wala na si {X}. Pati 'yung hilik niya, miss ko. Hindi ko akalaing masasabi ko 'yon.
+kan: Umalis si {X}, naiwan ang tsinelas. Isa lang. Pati tsinelas, naghihintay.
+
+# goal
+any: Bakit ako nandito? {W}. Kaya kahit pikon na ako, laban lang. | Biro-biro lang ako rito, Yah, pero seryoso 'to: {W}.
+
+# alliance
+any: Kami ni {X}, solid. Walang iwanan. Maliban kung may immunity, usapan natin 'yan.
+mar: Alyansa kami ni {X}. Sikreto 'yon. Siguro mga anim lang ang nakakaalam.
+kan: May alyansa kami ni {X}. Ang plano, hindi pa alam. Pero may handshake na.
+
+# jealous
+any: Selos? Ako? Kay {X}? Yah, ang init lang dito. | Hindi ako nagseselos. Napansin ko lang na labing-apat na beses silang tumawa ni {X}.
+kan: Hindi ako selos kay {X}. Nagbibilang lang ako ng tawa, hobby ko 'yon.
+fli: Akin ang mga banat na 'yon, Yah! Ni-recycle ni {X}!
+
+# end
+any: Ayan, na-spill na. Pakipunasan na lang, Yah. | Sige na, baka maubusan ako ng ulam.
+mar: Kung may magtanong, umihi lang ako. | To be continued, Yah. May source pa akong hinihintay.
+kan: Resibo ko, Yah? May discount ba ang suki? | Bukas ulit, Yah. Same time, bagong trauma.
+qui: Alis na.
+dra: Yah, pakilabas na ng timba. Puno na.
+clo: Yah, pakilagyan ng sad music. Yung bagay sa ilong ko.
+
+# yah.like
+any: Sana all may ganyang tropa. Ako, camera lang ang kausap. | Ingatan mo 'yan. Mahirap humanap ng taong marunong maghugas at makinig.
+# yah.dislike
+any: Naitala na. May folder ka na rito, at makapal. | Noted, beh. Pareho kayo ng sinabi, magkaiba lang ng pangalan. | Uminom ka muna ng tubig. Malamig.
+# yah.crush
+any: Alam na ni Yah. Alam na ng camera. Siya na lang ang hindi. | Marupok ka, pero magaling umamin. Sa akin nga lang. | Huminga ka, beh. Hello pa lang 'yon.
+# yah.violator
+any: Tanggap ang sorry. Tuloy ang parusa. | Magaling umamin. Mas magaling sana kung hindi inulit.
+# yah.blamed
+any: Ganyan talaga pag tropa. Damay ang isa, basa ang lahat. | Salamat sa paghuhugas. Ngayon lang kuminang ang mga plato.
+# yah.strategy
+any: Magaling. Yung kausap ko kanina, ganyan din ang plano sa'yo. | Utak wais. Sana wais din sa pagtitiklop ng kumot.
+# yah.nominated
+any: Laban lang. Hindi pa tapos ang boto, at hindi ka pa tapos. | Masakit 'yan, beh. Pero nandito ka pa. Gamitin mo.
+# yah.won
+any: Paldo! Ngayon, sino ang maghuhugas ng plato? Ikaw pa rin. | Ang galing mo. Huwag lang lumaki ang ulo, isa lang ang korona rito.
+# yah.lost
+any: Talo ngayon, bawi bukas. Kumain ka muna. | Awit. Pero nakita ni Yah na hindi ka sumuko.
+# yah.secret
+any: Ligtas ang sikreto mo sa akin. Sa editor, hindi ako sigurado. | Hala. Sige, wala akong narinig. Pero naka-record.
+# yah.lonely
+any: Naririnig kita. Hindi ka mag-isa rito, kahit minsan ganoon ang pakiramdam. | Balik ka rito kahit anong oras. Bukas lagi ang pinto ni Yah.
+# yah.irritated
+any: Kalma, beh. Hinga. Huwag munang humawak ng kawali. | Naiintindihan ni Yah. Doon ka muna sa pool, malamig ang ulo ng tubig.
+# yah.happy
+any: Ayan ang gusto ni Yah. Huwag mong hanapan ng problema. | Namnamin mo 'yan. Bihira ang araw na may kanin at kapayapaan.
+# yah.evictedfriend
+any: Nami-miss mo siya dahil totoo ang samahan ninyo. Baunin mo 'yon. | Ipagpatuloy mo ang laban, para sa inyong dalawa.
+# yah.goal
+any: Malinaw ang dahilan mo. Huwag mong bibitawan. | 'Yan ang laban na totoo. Naniniwala si Yah sa'yo.
+# yah.alliance
+any: Solid daw. Tingnan natin pag nominasyon na. | May handshake ba? Pag may handshake, seryoso.
+# yah.jealous
+any: Hindi raw. Sige, hindi raw. | Beh, halata ka hanggang Camera 8.
+`);
+for (const [beat, voices] of Object.entries(STREET)) for (const v in voices) ((CONFESS[beat] ??= {})[v] ??= []).push(...voices[v]);
+
+/** Sticker on each confession card. */
+export const TOPIC_TAG: Record<string, string> = { like: 'Solid tropa', dislike: 'Init ulo', crush: 'Marupok alert', violator: 'Huli ka, beh', blamed: 'Damay-damay', strategy: 'Utak wais', nominated: 'Nominado', won: 'Paldo', lost: 'Awit', secret: 'Sikretong malupit', lonely: 'Miss ang bahay', irritated: 'Konti na lang', happy: 'Good vibes', evictedfriend: 'Miss ang tropa', goal: 'Para sa pangarap', alliance: 'Kampihan', jealous: 'Di raw selos' };

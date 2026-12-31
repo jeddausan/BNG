@@ -82,7 +82,7 @@ export const THEMES: Record<SceneId, Theme> = {
     beats: [{ d: 'shaker', pat: 'o...o...o...o...', vol: 0.1 }],
   },
   confession: {
-    name: 'Sa Diary Throne', style: 'Piano, ambient strings', bpm: 62, reverb: 0.42, gain: 0.45,
+    name: 'Sa Trono ng Chismis', style: 'Piano, ambient strings', bpm: 62, reverb: 0.42, gain: 0.45,
     chords: 'Cm|Ab|Eb|Bb|Cm|Ab|Fm|G',
     tracks: [
       { v: 'strings', pat: 'x---------------', oct: 3, vol: 0.18 },

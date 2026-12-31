@@ -20,8 +20,8 @@ setActionDone((s, h, def) => {
   if (def === 'confess') addConfession(s, h);
 });
 export function addConfession(s: GameState, h: Housemate) {
-  const c = confess(s, h); s.confessions.push({ id: newId(s), t: s.time, who: h.id, text: c.text, topic: c.topic, seen: false }); if (s.confessions.length > 90) s.confessions.shift(); h.stats.confessions++;
-  for (const e of NEG) h.emotions[e] *= 0.7; emit(s, 'confession', [h.id], `Naglabas ng saloobin si ${h.nickname} sa Confession Room.`, 14, 1, { room: 'confession' });
+  const c = confess(s, h); s.confessions.push({ id: newId(s), t: s.time, who: h.id, text: c.text, topic: c.topic, seen: false, yah: c.yah }); if (s.confessions.length > 90) s.confessions.shift(); h.stats.confessions++;
+  for (const e of NEG) h.emotions[e] *= 0.7; emit(s, 'confession', [h.id], `Nag-spill si ${h.nickname} sa Confession Room.`, 14, 1, { room: 'confession' });
 }
 
 export function moodOf(h: Housemate): number {

@@ -1,3 +1,4 @@
+import { TOPIC_TAG } from '../../dialogue/confessions';
 import { HASHTAG } from '../../data/brand';
 import { useState } from 'react';
 import { Flame, Heart, Mic, Repeat2, Swords, HeartHandshake } from 'lucide-react';
@@ -34,9 +35,9 @@ export function Log() {
 
 export function Confessions() {
   const g = useGame(), [who, setWho] = useState(''); const locked = g.mode === 'housemate', list = g.confessions.filter((c) => (locked ? c.who === g.playerId : true) && (!who || c.who === who)).slice(-40).reverse(); const fresh = g.confessions.filter((c) => !c.seen).length;
-  return <><div className="booth"><Mic size={20} /><p>{locked ? 'Sa iyo at kay Yah lang ang mga pahayag mo. Hindi mo maririnig ang sa iba.' : `${g.confessions.length} pahayag sa season na ito${fresh ? `, ${fresh} ang hindi mo pa napapanood` : ''}.`}</p></div>
+  return <><div className="booth"><h3>Spill mo na, beh!</h3><p><Mic size={16} />{locked ? 'Sa iyo at kay Yah lang ang mga pahayag mo. Hindi mo maririnig ang sa iba.' : `${g.confessions.length} pahayag sa season na ito${fresh ? `, ${fresh} ang hindi mo pa napapanood` : ''}.`}</p><em>Bawal plastic</em></div>
     {!locked && <Pick label="Housemate" value={who} onChange={setWho}><option value="">Lahat</option>{g.housemates.map((h) => <option key={h.id} value={h.id}>{h.nickname}</option>)}</Pick>}
-    <div className="confs">{list.map((c) => { const h = H(g, c.who); return <article key={c.id} className={c.seen ? '' : 'new'}><button type="button" aria-label={`Panoorin ang pahayag ni ${h.nickname}`} onClick={() => { c.seen = true; useStore.getState().bump(); }}><Face h={h} size={44} /><span className="grow"><b>{h.nickname}</b><small>{when(c.t)}{c.seen ? '' : ' · Bago'}</small></span></button><blockquote>{c.text.map((t, i) => <p key={i}>{t}</p>)}</blockquote></article>; })}{!list.length && <Empty>{locked ? 'Pumunta sa pulang upuan sa Confession Room para magsalita.' : 'Wala pang pumapasok sa Confession Room.'}</Empty>}</div></>;
+    <div className="confs">{list.map((c) => { const h = H(g, c.who); return <article key={c.id} className={c.seen ? '' : 'new'}><button type="button" aria-label={`Panoorin ang pahayag ni ${h.nickname}`} onClick={() => { c.seen = true; useStore.getState().bump(); }}><Face h={h} size={44} /><span className="grow"><b>{h.nickname}</b><small>{when(c.t)}{c.seen ? '' : ' · Bago'}</small></span>{TOPIC_TAG[c.topic] && <i className="stick">{TOPIC_TAG[c.topic]}</i>}</button><blockquote>{c.text.map((t, i) => <p key={i}>{t}</p>)}</blockquote>{c.yah && <p className="yah"><b>Yah</b>{c.yah}</p>}</article>; })}{!list.length && <Empty>{locked ? 'Wala ka pang chika. Umupo sa trono sa Confession Room at mag-spill.' : 'Wala pang nag-spill. Nagpapakiramdaman pa ang mga ante.'}</Empty>}</div></>;
 }
 
 export function Votes() {
